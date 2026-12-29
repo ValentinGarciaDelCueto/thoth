@@ -85,8 +85,27 @@ Ctrl + Z  Deshacer
 Ctrl + Y  Rehacer
 Esc  Terminar la nota
 Esc y Supr  Eliminar la nota`;
+const TOUCH=matchMedia('(hover:none) and (pointer:coarse)').matches;
+document.documentElement.classList.toggle('h',!TOUCH);
+const GEST=`GESTOS
+
+Un dedo en una hoja
+  la mueve
+Un dedo en la mesa
+  la recorre
+Dos dedos
+  zoom y mover
+Doble toque
+  hoja completa
+< >  Pasar de hoja
+Toque en el %
+  ver todo
+
+Vincular
+  tocá un renglón y
+  escribí su notita`,HELP=TOUCH?GEST:KEYS;
 const K2=KEYS.replace('Espacio  Hoja siguiente\n',''),OLDK=[K2,K2.replace('T  Vincular texto a una notita\n','')];
-const isKeys=n=>n.id.startsWith('atajos-')&&n.t===KEYS;
+const isKeys=n=>n.id.startsWith('atajos-')&&(n.t===KEYS||n.t===GEST);
 const extent=()=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;pos.forEach((p,i)=>{a=Math.min(a,p.x);b=Math.min(b,p.y);c=Math.max(c,p.x+pages[i].w);d=Math.max(d,p.y+pages[i].h)});return[a,b,c,d]};
 function placeKeys(n){const[a,b,c,d]=extent(),w=Math.max(...pages.map(p=>p.w)),h=Math.max(...pages.map(p=>p.h)),m=n.p==='mesa';
   n.w=Math.max(n.w,290);fitNote(n);n.s=(m?d-b:h)*.72/n.h;n.x=(m?c:w/2)+40;n.y=m?b:-h/2}
@@ -109,7 +128,7 @@ const setIbis=()=>{const[a,b,,d]=extent(),s=(d-b)*.45/IH;ibis={s,x:a-IW*s-50*s,y
 const ibisAt=()=>{if(view==='mesa')return ibis;const w=Math.max(...pages.map(p=>p.w)),h=Math.max(...pages.map(p=>p.h)),s=h*.45/IH;return{s,x:-w/2-IW*s-50*s,y:-h*.32}};
 function drawIbis(){const o=ibisAt();if(!o)return;const S=cam.k*D*o.s,x=X(o.x),y=Y(o.y);if(x>cv.width||y>cv.height||x+IW*S<0||y+IH*S<0)return;
   g.save();g.setTransform(S,0,0,S,x,y);g.fillStyle='#b58c74';g.font='22px '+MONO;IBIS.forEach((l,i)=>g.fillText(l,0,16+i*20));g.restore()}
-function addKeys(){for(const p of['mesa','libro']){const n={id:'atajos-'+p,p,x:0,y:0,w:290,h:150,s:1,c:NC[2],t:KEYS};placeKeys(n);notes.push(n)}}
+function addKeys(){for(const p of['mesa','libro']){const n={id:'atajos-'+p,p,x:0,y:0,w:290,h:150,s:1,c:NC[2],t:HELP};placeKeys(n);notes.push(n)}}
 
 /* ---------- texto de cada hoja: palabras con su lugar ---------- */
 const wordsOf=i=>{const p=pages[i];return p.words||=p.text().catch(e=>{console.error(e);return[]})};
@@ -128,7 +147,7 @@ async function linkText(d){const own=doc,ws=await wordsOf(d.tx);if(own!==doc)ret
   if(!ws.length)return say('Esta hoja es una imagen: no tiene texto para seleccionar. Usá Nota.',7000);
   const w=range(ws,d);if(!w.length)return say('Hacé clic justo sobre un texto.');
   const R=rects(w),P=pages[d.tx],z=Math.min(1,1/cam.k),n={id:uid(),p:d.tx,x:0,y:0,w:190,h:120,mh:120,s:z,c:NC[0],t:'',q:{p:d.tx,t:w.map(w=>w.t).join(' '),r:R}};
-  fitNote(n);const e=R[R.length-1],bot=e[1]+e[3]+8*z;n.x=Math.max(4,Math.min(R[0][0],P.w-n.w*z-6));n.y=bot+n.h*z<P.h?bot:Math.max(4,R[0][1]-n.h*z-8*z);
+  fitNote(n);const e=R[R.length-1],bot=e[1]+e[3]+8*z;const vx=cam.x-d.o.x+10/cam.k;n.x=Math.max(4,Math.min(Math.max(R[0][0],vx),P.w-n.w*z-6));n.y=bot+n.h*z<P.h?bot:Math.max(4,R[0][1]-n.h*z-8*z);
   say('');mark();notes.push(n);setTool(back);changed();edit(n)}
 const linkAt=(i,x,y)=>notes.findLast(n=>n.q&&n.q.p===i&&n.q.r.some(r=>x>=r[0]-1&&x<=r[0]+r[2]+1&&y>=r[1]-1&&y<=r[1]+r[3]+2));
 function openLink(n){endEdit();const o=at(n.p),x=o&&(o.x+n.x-cam.x)*cam.k,y=o&&(o.y+n.y-cam.y)*cam.k,vis=o&&x>-20&&y>-20&&x<W-40&&y<H-90;
@@ -171,7 +190,7 @@ async function show(d){
   const ok=st&&st.n===a.length;
   pos=ok?st.pos:gridPos();order=ok?st.order:a.map((_,i)=>i);notes=ok?st.notes:[];strokes=ok?st.strokes:[];
   view=ok?st.view:'mesa';spread=ok?st.spread:0;book=ok&&st.book||{x:0,y:0};cur=ok?st.cur:0;
-  const newKeys=!ok||!st.keys;if(ok&&!st.uno){spread=Math.min(cur,a.length-1);notes.filter(n=>n.id==='atajos-libro'&&n.p==='libro').forEach(placeKeys)}if(newKeys)addKeys();if(ok&&st.ibis)ibis=st.ibis;else setIbis();const nuevo=ok&&!st.asc;notes.forEach(n=>{if(n.id.startsWith('atajos-')&&OLDK.includes(n.t)){n.t=KEYS;fitNote(n)}if(nuevo&&isKeys(n)&&(n.p==='mesa'&&n.x<extent()[0]||n.p==='libro'&&n.x<0))placeKeys(n)});
+  const newKeys=!ok||!st.keys;if(ok&&!st.uno){spread=Math.min(cur,a.length-1);notes.filter(n=>n.id==='atajos-libro'&&n.p==='libro').forEach(placeKeys)}if(newKeys)addKeys();if(ok&&st.ibis)ibis=st.ibis;else setIbis();const nuevo=ok&&!st.asc;notes.forEach(n=>{if(n.id.startsWith('atajos-')&&(OLDK.includes(n.t)||isKeys(n)&&n.t!==HELP)){n.t=HELP;fitNote(n)}if(nuevo&&isKeys(n)&&(n.p==='mesa'&&n.x<extent()[0]||n.p==='libro'&&n.x<0))placeKeys(n)});
   if(!st&&d.id==='guia'){notes.push({id:'g1',p:1,x:330,y:560,w:190,h:150,s:1,c:NC[0],t:'Esto es un post-it. Tocame para cambiarme el texto.'});
     const q=[];for(let i=0;i<=30;i++)q.push(62+i*3.2,410+Math.sin(i*1.1)*2);strokes=[{p:0,c:PC[2],w:2,a:1,q}]}
   $('name').textContent=d.id==='guia'?'Guía de ejemplo':d.name;$('name').title=d.name;
@@ -213,7 +232,7 @@ let last=0;
 function frame(now){
   raf=0;const dt=Math.min(50,now-last||16);last=now;let more=false;
   if(camA){camA.t=still?1:Math.min(1,camA.t+dt/420);const e=ease(camA.t),{a,b}=camA,k=a.k*(b.k/a.k)**e,f=Math.abs(b.k-a.k)<1e-9*a.k?e:(1/a.k-1/k)/(1/a.k-1/b.k);
-    cam={k,x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f};if(camA.t>=1){cam={...b};camA=null;kick();save()}else more=true}
+    cam={k,x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f};if(camA.t>=1){cam={...b};camA=null;kick();save();reveal()}else more=true}
   if(morph){morph.t=still?1:Math.min(1,morph.t+dt/600);if(morph.t>=1){morph=null;kick()}else more=true}
   if(flip){flip.t=still?1:Math.min(1,flip.t+dt/520);if(flip.t>=1){flip=null;kick()}else more=true}
   paint();if(more)draw();
@@ -317,9 +336,13 @@ function setView(v){if(v===view||!doc)return;endEdit();select(null);flip=null;if
 function select(n){sel=n;overlay();draw()}
 function fitNote(n){n.h=Math.max(n.mh||150,wrap(n.t,n.w-2*PAD).length*NF*1.35+PAD*2+6+qh(n))}
 function edit(n){endEdit();const o=at(n.p);if(!o)return;const px=NF*n.s*cam.k;if(px<12||px>60)go(o.x+n.x-n.w*n.s*.5,o.y+n.y-n.h*n.s*.5,n.w*n.s*2,n.h*n.s*2,false,1.4/n.s);
-  sel=editing=n;ed.value=n.t;edit.pre=snap();edit.t=n.t;ed.hidden=false;overlay();ed.focus({preventScroll:true});ed.setSelectionRange(n.t.length,n.t.length);draw()}
-function endEdit(){if(!editing)return;const n=editing;editing=null;ed.hidden=true;if(n.t!==edit.t){undoS.push(edit.pre);redoS=[]}changed()}
-ed.addEventListener('input',()=>{if(!editing)return;editing.t=ed.value;fitNote(editing);save();draw()});
+  sel=editing=n;ed.value=n.t;edit.pre=snap();edit.t=n.t;ed.hidden=false;document.body.classList.add('writing');reveal();overlay();ed.focus({preventScroll:true});ed.setSelectionRange(n.t.length,n.t.length);draw()}
+function reveal(){const n=editing,o=n&&at(n.p);if(!o||camA)return;const v=self.visualViewport,S=cam.k*n.s,x=(o.x+n.x-cam.x)*cam.k,y=(o.y+n.y-cam.y)*cam.k,w=n.w*S,h=n.h*S;
+  const t=TB()+8,b=Math.min(H-FB(),v&&v.scale===1?v.offsetTop+v.height:H)-8,dx=x<8||w>W-16?x-8:x+w>W-8?x+w-W+8:0,dy=y+h>b?Math.min(y+h-b,y-t):y<t?y-t:0;
+  if(dx||dy){cam={...cam,x:cam.x+dx/cam.k,y:cam.y+dy/cam.k};moved()}}
+self.visualViewport?.addEventListener('resize',()=>setTimeout(reveal,60));
+function endEdit(){if(!editing)return;const n=editing;editing=null;ed.hidden=true;document.body.classList.remove('writing');if(n.t!==edit.t){undoS.push(edit.pre);redoS=[]}changed()}
+ed.addEventListener('input',()=>{if(!editing)return;editing.t=ed.value;fitNote(editing);reveal();save();draw()});
 ed.addEventListener('keydown',e=>{if(e.key==='Escape'){endEdit();cv.focus()}e.stopPropagation()});
 ed.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==ed)endEdit()},0));
 ed.addEventListener('wheel',e=>wheel(e),{passive:false});
@@ -403,6 +426,10 @@ $('tools').innerHTML=T.map(t=>`<button id="t-${t[0]}" title="${t[1]} (${t[2].toU
 const names={[NC[0]]:'Amarillo',[NC[1]]:'Rosa',[NC[2]]:'Celeste',[NC[3]]:'Verde',[PC[0]]:'Negro',[PC[1]]:'Azul',[PC[2]]:'Rojo',[HC[0]]:'Amarillo',[HC[1]]:'Verde',[HC[2]]:'Rosa'};
 const sw=a=>a.map(c=>`<button class="sw" data-c="${c}" aria-label="${names[c]}"><i style="background:${c}"></i></button>`).join('');
 let back='mano';
+const phone=matchMedia('(max-width:620px)'),place=()=>$(phone.matches?'hist':'tools').append($('undo'),$('redo'));place();phone.addEventListener('change',place);
+const menu=o=>{$('more').classList.toggle('open',o);$('mb').setAttribute('aria-expanded',o);if(o)shut()},shut=()=>{$('notes').hidden=$('docs').hidden=true};
+$('mb').onclick=()=>menu(!$('more').classList.contains('open'));$('more').addEventListener('click',()=>menu(false));cv.addEventListener('pointerdown',()=>{menu(false);if(phone.matches)shut()});
+$('msg').onclick=()=>say('');
 function setTool(t){tool=t;if(t==='mano'||t==='mover'){back=t;try{localStorage.setItem('mesa-herramienta',t)}catch{}}for(const q of T)$('t-'+q[0]).setAttribute('aria-pressed',q[0]===t);const C=$('cols'),a=t==='lapiz'?PC:t==='resaltar'?HC:null;C.hidden=!a;if(a){C.innerHTML=sw(a);for(const b of C.children){b.setAttribute('aria-pressed',b.dataset.c===(t==='lapiz'?pen:hi));b.onclick=()=>{t==='lapiz'?pen=b.dataset.c:hi=b.dataset.c;setTool(t)}}}
   cv.style.cursor={mano:'grab',mover:'move',nota:'copy',vincular:'text'}[t]||'crosshair';if(t==='vincular')say('Hacé clic en un renglón, o arrastrá para elegir el texto.',6000);}
 for(const t of T)$('t-'+t[0]).onclick=()=>{endEdit();select(null);setTool(t[0])};
@@ -435,7 +462,7 @@ addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return
   if(ok)e.preventDefault()});
 let dn=0;addEventListener('dragenter',e=>{e.preventDefault();dn++;$('drop').hidden=false});addEventListener('dragover',e=>e.preventDefault());addEventListener('dragleave',()=>{if(--dn<=0){dn=0;$('drop').hidden=true}});
 addEventListener('drop',e=>{e.preventDefault();dn=0;$('drop').hidden=true;openFile(e.dataTransfer.files[0])});
-const size=()=>{const w=cv.clientWidth,h=cv.clientHeight,d=devicePixelRatio||1;if(w&&h){if(W>1){cam.x+=(W-w)/2/cam.k;cam.y+=(H-h)/2/cam.k}W=w;H=h;D=d;cv.width=Math.round(w*d);cv.height=Math.round(h*d);paint();kick()}};
+const size=()=>{const w=cv.clientWidth,h=cv.clientHeight,d=devicePixelRatio||1;if(w&&h){if(W>1){cam.x+=(W-w)/2/cam.k;cam.y+=(H-h)/2/cam.k}W=w;H=h;D=d;cv.width=Math.round(w*d);cv.height=Math.round(h*d);paint();kick();reveal()}};
 try{if(localStorage.getItem('mesa-herramienta')==='mover')back='mover'}catch{}
 const bars=new ResizeObserver(()=>{const q=document.documentElement.style;q.setProperty('--t',TB()+'px');q.setProperty('--b',FB()+'px')});bars.observe($('top'));bars.observe($('foot'));
 size();const ro=new ResizeObserver(size);ro.observe(cv);

@@ -12,11 +12,11 @@
 @font-face{font-family:VT323;src:url(lib/vt323.woff2) format("woff2");font-display:swap}
 :root{color-scheme:dark;--desk:#4a3128;--bar:#1b100c;--line:#b58c74;--ink:#f6e7d2;--soft:#c9a48e;--hot:#ffd84d;--t:62px;--b:64px}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--desk);color:var(--ink);font:22px/1 VT323,ui-monospace,Menlo,Consolas,monospace;overflow:hidden;overscroll-behavior:none}
+html,body{height:100%;height:100dvh}
+body{margin:0;background:var(--desk);color:var(--ink);font:22px/1 VT323,ui-monospace,Menlo,Consolas,monospace;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
 button,input{font:inherit;color:inherit;border-radius:0}
-button{height:44px;min-width:36px;padding:0 10px;border:0;background:none;cursor:pointer;white-space:pre}
-button:hover{background:var(--ink);color:var(--bar)}
+button{height:44px;min-width:36px;padding:0 10px;border:0;background:none;cursor:pointer;white-space:pre;touch-action:manipulation}
+:where(html.h) button:hover{background:var(--ink);color:var(--bar)}
 button[aria-pressed=true]{background:var(--hot);color:var(--bar)}
 button:disabled{opacity:.4;cursor:default;background:none;color:inherit}
 :focus-visible{outline:2px dashed #fff;outline-offset:-3px}
@@ -33,17 +33,18 @@ button:disabled{opacity:.4;cursor:default;background:none;color:inherit}
 .line{display:flex;flex-wrap:wrap;align-items:center;padding:2px 14px}
 .rule{margin:0;font:inherit;height:14px;line-height:12px;overflow:hidden;color:var(--line);user-select:none}
 #logo{font-size:32px;color:var(--hot);padding:0 14px 0 4px}
-#open{color:var(--hot)}#open:hover{color:var(--bar)}
+#open{color:var(--hot)}:where(html.h) #open:hover{color:var(--bar)}
 #open::before{content:"[+ "}#open::after{content:" ]"}
 #name{font:inherit;margin:0;padding:0 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px;color:var(--soft)}
 #name::before{content:"/ "}
 .gap{flex:1}
+#mb{display:none}#more{display:contents}
 #vm::before,#vb::before{content:"[ ] "}
 #vm[aria-pressed=true]::before,#vb[aria-pressed=true]::before{content:"[x] "}
 #foot .line{justify-content:space-between}
 #nav,#tools,#zoom{display:flex;align-items:center}
 #tools b,#zval b{font-weight:400;color:var(--hot)}
-#tools button:hover b,#tools [aria-pressed=true] b,#zval:hover b{color:inherit}
+:where(html.h) #tools button:hover b,#tools [aria-pressed=true] b,:where(html.h) #zval:hover b{color:inherit}
 #pg{width:3ch;height:36px;padding:0;text-align:right;background:none;border:0}
 #pg:focus{background:var(--ink);color:var(--bar);outline:0}
 #zval{padding:0 2px}
@@ -52,24 +53,33 @@ button:disabled{opacity:.4;cursor:default;background:none;color:inherit}
 .sw{padding:0;min-width:44px}
 .sw i{display:block;width:24px;height:24px;margin:auto}
 .sw[aria-pressed=true]{background:none}.sw[aria-pressed=true] i{outline:2px solid var(--ink);outline-offset:3px}
-#ed{position:absolute;z-index:2;resize:none;border:0;outline:0;background:none;color:#1b100c;font-family:VT323,ui-monospace,Menlo,Consolas,monospace;overflow:hidden;margin:0;padding:0;line-height:1.0125;white-space:pre-wrap;overflow-wrap:anywhere;caret-color:#1b100c}
+#ed{user-select:text;-webkit-user-select:text;position:absolute;z-index:2;resize:none;border:0;outline:0;background:none;color:#1b100c;font-family:VT323,ui-monospace,Menlo,Consolas,monospace;overflow:hidden;margin:0;padding:0;line-height:1.0125;white-space:pre-wrap;overflow-wrap:anywhere;caret-color:#1b100c}
 .panel{position:absolute;z-index:4;top:calc(var(--t) + 10px);right:10px;width:min(380px,calc(100% - 20px));max-height:calc(100% - var(--t) - var(--b) - 20px);overflow:auto;background:var(--bar);border:2px dashed var(--line);padding:14px}
 .panel h2{margin:0 0 10px;font:inherit;color:var(--hot);white-space:nowrap;overflow:hidden}
 .panel h2::before{content:"+== "}.panel h2::after{content:" ======================================="}
 .panel p{margin:6px 0 10px;color:var(--soft);line-height:1.1}
-.panel .go{color:var(--hot)}.panel .go:hover{color:var(--bar)}.panel .go::before{content:"[ "}.panel .go::after{content:" ]"}
+.panel .go{color:var(--hot)}:where(html.h) .panel .go:hover{color:var(--bar)}.panel .go::before{content:"[ "}.panel .go::after{content:" ]"}
 .row{display:flex;align-items:center;border-top:2px dashed #6d4c3f}
 .row button{height:auto;min-height:44px}
 .row>:first-child{flex:1;text-align:left;white-space:normal;padding:8px 6px;overflow-wrap:anywhere}
 .row small{display:block;font-size:20px;margin-top:3px;color:var(--soft)}
-.row button:hover small{color:inherit}
+:where(html.h) .row button:hover small{color:inherit}
 #msg{position:absolute;z-index:5;left:50%;top:calc(var(--t) + 12px);transform:translateX(-50%);background:var(--ink);color:var(--bar);padding:10px 14px;width:max-content;max-width:calc(100% - 32px);line-height:1.1}
 #msg::before{content:"> "}
 #drop{position:absolute;inset:14px;z-index:6;border:4px dashed var(--hot);background:#1b100ce6;display:grid;place-items:center;font-size:36px;pointer-events:none;text-align:center}
 @media(max-width:1160px){#tools{order:3;width:100%;justify-content:center;flex-wrap:wrap}#name{max-width:140px}}
 @media(max-width:940px){#top button{padding:0 7px}#logo{padding-right:6px}}
 @media(max-width:860px){#name,.gap{display:none}}
-@media(max-width:620px){.line{padding:2px 6px}#zg,#tools b{display:none}#tools button{flex:1 1 auto;padding:0 6px}#tools i{display:none}}
+@media(max-width:620px){
+.line{padding:2px 4px}#logo,#open span,#zg,#tools b,#tools i{display:none}
+#top .line{justify-content:space-between;flex-wrap:nowrap}#top button{padding:0 6px}
+#mb{display:block}#more{display:none;position:absolute;top:100%;right:0;flex-direction:column;background:var(--bar);border:2px dashed var(--line)}#more.open{display:flex}#more button{padding:0 18px;text-align:left}
+#tools{flex-wrap:nowrap}#tools button{flex:1 1 auto;padding:0 2px;min-width:0;font-size:20px}
+#nav button,#zoom button,#hist button{min-width:44px}
+}
+@media(max-width:385px){#nav button,#zoom button,#hist button{min-width:38px;padding:0}#top button{padding:0 3px}}
+@media(max-height:480px) and (min-width:621px){.rule,#zg,#tools b,#tools i,#name{display:none}.line{flex-wrap:nowrap}#tools{order:0;width:auto;flex-wrap:nowrap}#tools button{padding:0 5px}}
+@media(max-width:620px),(max-height:480px){.writing #foot{display:none}}
 </style>
 <canvas id="c" tabindex="0" role="application" aria-label="Mesa con las hojas del documento"></canvas>
 <textarea id="ed" aria-label="Texto de la nota" hidden></textarea>
@@ -77,14 +87,17 @@ button:disabled{opacity:.4;cursor:default;background:none;color:inherit}
 <header id="top">
 <div class="line">
   <span id="logo">THOTH</span>
-  <button id="open">Abrir PDF o Word</button>
+  <button id="open" aria-label="Abrir PDF o Word">Abrir<span> PDF o Word</span></button>
   <h1 id="name"></h1>
   <span class="gap"></span>
   <button id="vm" aria-pressed="true">Mesa</button>
   <button id="vb" aria-pressed="false">Libro</button>
+  <button id="mb" aria-expanded="false" aria-controls="more">Menú</button>
+  <span id="more">
   <button id="grid" title="Volver a repartir las hojas en orden">Repartir</button>
   <button id="nl">Notas</button>
   <button id="dl">Mis documentos</button>
+  </span>
 </div>
 <pre class="rule" id="r1" aria-hidden="true"></pre>
 </header>
@@ -98,6 +111,7 @@ button:disabled{opacity:.4;cursor:default;background:none;color:inherit}
     <input id="pg" inputmode="numeric" aria-label="Ir a la hoja" value="1"><span id="of"></span>
     <button id="next" aria-label="Hoja siguiente">&gt;</button>
   </div>
+  <div id="hist"></div>
   <div id="tools" role="toolbar" aria-label="Herramientas"></div>
   <div id="zoom">
     <button id="zout" aria-label="Alejar">-</button>
