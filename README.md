@@ -1,6 +1,6 @@
 # Thoth
 
-Mesa de lectura con el nombre del dios egipcio de la escritura. Lector de PDF y Word sobre una mesa virtual. Las hojas se reparten por la mesa o se juntan en un solo bloque, con zoom nítido y post-its.
+Mesa de lectura. Lector de PDF y Word sobre una mesa virtual. Las hojas se reparten por la mesa o se juntan en un solo bloque, con zoom nítido y post-its.
 
 **Usar ahora:** https://valentingarciadelcueto.github.io/thoth/
 
