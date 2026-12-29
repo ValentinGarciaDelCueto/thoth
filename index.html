@@ -91,7 +91,7 @@ const KMAX=4/3*500,KMIN=.02,NF=15,PAD=12;           // zoom máximo: 50.000 %
 const NC=['#ffd84d','#ff9db0','#9ed8ff','#c8f08a'],PC=['#1c1c1c','#1648d6','#d3202a'],HC=['#ffe100','#7dff6b','#ff8ad8'];
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let W=1,H=1,D=1,cam={x:0,y:0,k:1};
-let doc=null,pages=[],pos=[],order=[],notes=[],strokes=[],view='mesa',spread=0,cur=0;
+let doc=null,pages=[],pos=[],order=[],notes=[],strokes=[],view='mesa',spread=0,cur=0,book={x:0,y:0};
 let tool='mano',pen=PC[0],hi=HC[0],sel=null,editing=null,live=null;
 let flip=null,morph=null,camA=null,undoS=[],redoS=[],raf=0,loadN=0;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -104,15 +104,15 @@ let saveT=0,warned=false;
 const save=()=>{clearTimeout(saveT);saveT=setTimeout(saveNow,400)};
 async function saveNow(){
   clearTimeout(saveT);if(!doc)return;
-  const ok=await idb('states',s=>s.put({id:doc.id,name:doc.name,n:pages.length,keys:1,uno:1,ts:Date.now(),pos,order,notes,strokes:strokes.map(({path,...s})=>s),view,spread,cur,cam:{...cam}}),'readwrite');
+  const ok=await idb('states',s=>s.put({id:doc.id,name:doc.name,n:pages.length,keys:1,uno:1,ts:Date.now(),pos,order,notes,strokes:strokes.map(({path,...s})=>s),view,spread,cur,book,cam:{...cam}}),'readwrite');
   if(!ok&&!warned){warned=true;say('Este navegador no deja guardar. Las notas se pierden al cerrar.',9000)}
 }
 addEventListener('pagehide',saveNow);document.addEventListener('visibilitychange',()=>document.hidden&&saveNow());
 
 /* ---------- deshacer ---------- */
-const snap=()=>({notes:notes.map(n=>({...n})),strokes:[...strokes],pos:pos.map(p=>({...p})),order:[...order]});
+const snap=()=>({notes:notes.map(n=>({...n})),strokes:[...strokes],pos:pos.map(p=>({...p})),order:[...order],book:{...book}});
 const mark=()=>{undoS.push(snap());if(undoS.length>80)undoS.shift();redoS=[]};
-function swap(a,b){if(!a.length)return;endEdit();b.push(snap());({notes,strokes,pos,order}=a.pop());select(null);changed()}
+function swap(a,b){if(!a.length)return;endEdit();b.push(snap());({notes,strokes,pos,order,book}=a.pop());select(null);changed()}
 const changed=()=>{save();draw();$('undo').disabled=!undoS.length;$('redo').disabled=!redoS.length;if(!$('notes').hidden)listNotes()};
 
 /* ---------- Word: compone hojas A4 vectoriales ---------- */
@@ -145,7 +145,7 @@ async function typeset(html){
     for(const o of it){if(o.box)k.strokeRect(...o.box);else if(o.im)k.drawImage(o.im,o.x,o.y,o.w,o.h);else{k.font=o.f;k.fillText(o.t,o.x,o.y)}}
     k.font='9px Georgia,serif';k.textAlign='center';k.fillText(i+1,PW/2,PH-30);return{promise:Promise.resolve(),cancel(){}}}}));
 }
-const GUIDE=`<h1>Bienvenido a tu mesa</h1><p>Esta es una guía de ejemplo. Tocá <b>Abrir PDF o Word</b>, o arrastrá el archivo hasta acá, y sus hojas aparecen repartidas sobre la mesa.</p><h2>Moverse</h2><ul><li>Con <b>Mano</b> arrastrás las hojas, o la mesa si agarrás un lugar vacío.</li><li>La rueda del mouse sube y baja.</li><li><b>Ctrl + rueda</b>, o pellizcar en táctil, acerca y aleja justo donde apuntás.</li><li>Doble clic en una hoja la pone en pantalla completa.</li></ul><h2>Probá el zoom con esta palabra</h2><p>hola</p><p>Acercate todo lo que quieras: las letras se vuelven a dibujar en cada nivel.</p><hr><h1>Mesa y libro</h1><p>En <b>Mesa</b> cada hoja está suelta. Arrastrala adonde quieras y queda guardada ahí. Si estás muy cerca, usá <b>Mover hoja</b>. <b>Repartir</b> las vuelve a poner en orden.</p><p>En <b>Libro</b> todas se juntan en un solo bloque y ves una por vez. Pasalas con las flechas del teclado o los botones de abajo a la izquierda.</p><p>Al volver a la mesa, cada hoja regresa al lugar donde la habías dejado.</p><hr><h1>Anotar</h1><ul><li><b>Nota</b> pega un post-it donde hagas clic. Escribís directamente.</li><li><b>Vincular</b> une un texto con una notita. Tocá el texto para mostrarla u ocultarla.</li><li><b>Lápiz</b> escribe a mano sobre hojas, notas o la mesa.</li><li><b>Resaltar</b> marca texto.</li><li><b>Borrar</b> quita trazos.</li></ul><p>Lo que ponés sobre una hoja se mueve con ella. Todo queda guardado en este navegador.</p>`;
+const GUIDE=`<h1>Bienvenido a tu mesa</h1><p>Esta es una guía de ejemplo. Tocá <b>Abrir PDF o Word</b>, o arrastrá el archivo hasta acá, y sus hojas aparecen repartidas sobre la mesa.</p><h2>Moverse</h2><ul><li>Con <b>Mano</b> arrastrás las hojas, o la mesa si agarrás un lugar vacío.</li><li>La rueda del mouse sube y baja.</li><li><b>Ctrl + rueda</b>, o pellizcar en táctil, acerca y aleja justo donde apuntás.</li><li>Doble clic en una hoja la pone en pantalla completa.</li></ul><h2>Probá el zoom con esta palabra</h2><p>hola</p><p>Acercate todo lo que quieras: las letras se vuelven a dibujar en cada nivel.</p><hr><h1>Mesa y libro</h1><p>En <b>Mesa</b> cada hoja está suelta. Arrastrala adonde quieras y queda guardada ahí. Si estás muy cerca, usá <b>Mover hoja</b>. <b>Repartir</b> las vuelve a poner en orden.</p><p>En <b>Libro</b> todas se juntan en un solo bloque y ves una por vez. El bloque también se arrastra. Pasalas con las flechas del teclado o los botones de abajo a la izquierda.</p><p>Al volver a la mesa, cada hoja regresa al lugar donde la habías dejado.</p><hr><h1>Anotar</h1><ul><li><b>Nota</b> pega un post-it donde hagas clic. Escribís directamente.</li><li><b>Vincular</b> une un texto con una notita. Tocá el texto para mostrarla u ocultarla.</li><li><b>Lápiz</b> escribe a mano sobre hojas, notas o la mesa.</li><li><b>Resaltar</b> marca texto.</li><li><b>Borrar</b> quita trazos.</li></ul><p>Lo que ponés sobre una hoja se mueve con ella. Todo queda guardado en este navegador.</p>`;
 
 /* ---------- post-it de atajos: uno por archivo y por vista ---------- */
 const KEYS=`ATAJOS
@@ -237,7 +237,7 @@ async function show(d){
   doc={id:d.id,name:d.name};pages=a;undoS=[];redoS=[];flip=morph=camA=live=null;
   const ok=st&&st.n===a.length;
   pos=ok?st.pos:gridPos();order=ok?st.order:a.map((_,i)=>i);notes=ok?st.notes:[];strokes=ok?st.strokes:[];
-  view=ok?st.view:'mesa';spread=ok?st.spread:0;cur=ok?st.cur:0;
+  view=ok?st.view:'mesa';spread=ok?st.spread:0;book=ok&&st.book||{x:0,y:0};cur=ok?st.cur:0;
   const newKeys=!ok||!st.keys;if(ok&&!st.uno){spread=Math.min(cur,a.length-1);notes.filter(n=>n.id==='atajos-libro'&&n.p==='libro').forEach(placeKeys)}if(newKeys)addKeys();notes.forEach(n=>{if(n.id.startsWith('atajos-')&&OLDK.includes(n.t)){n.t=KEYS;fitNote(n)}});
   if(!st&&d.id==='guia'){notes.push({id:'g1',p:1,x:330,y:560,w:190,h:150,s:1,c:NC[0],t:'Esto es un post-it. Tocame para cambiarme el texto.'});
     const q=[];for(let i=0;i<=30;i++)q.push(62+i*3.2,410+Math.sin(i*1.1)*2);strokes=[{p:0,c:PC[2],w:2,a:1,q}]}
@@ -253,7 +253,7 @@ function gridPos(){
 }
 
 /* ---------- ubicación de las hojas ---------- */
-const bookAt=i=>({x:-pages[i].w/2,y:-pages[i].h/2}),has=i=>i>=0&&i<pages.length;
+const bookAt=i=>({x:book.x-pages[i].w/2,y:book.y-pages[i].h/2}),has=i=>i>=0&&i<pages.length;
 function layout(){                                    // de abajo hacia arriba: {i,x,y,sx}
   if(morph){const e=ease(morph.t),b=morph.to==='libro'?e:1-e;
     const o=pages.map((_,i)=>i).reverse().filter(i=>i!==spread);o.push(spread);
@@ -308,7 +308,7 @@ function paint(){
   const pc=cam.k*75;$('zval').textContent=(pc<10?pc.toFixed(1):Math.round(pc).toLocaleString('es-AR'))+' %';
 }
 function pile(){const S=cam.k*D,c=pages.length-1-spread;if(c<1)return;const p=pages[spread],e=Math.min(9,2+c*.35);
-  for(let j=4;j>0;j--){const d=e*j/4;g.fillStyle=j%2?'#d8d2ca':'#f3efe9';g.fillRect(X(-p.w/2+d*.3),Y(-p.h/2+d*.6),(p.w+d*.7)*S,p.h*S)}}
+  for(let j=4;j>0;j--){const d=e*j/4;g.fillStyle=j%2?'#d8d2ca':'#f3efe9';g.fillRect(X(book.x-p.w/2+d*.3),Y(book.y-p.h/2+d*.6),(p.w+d*.7)*S,p.h*S)}}
 function pathOf(s){if(s.path)return s.path;const p=new Path2D,q=s.q;p.moveTo(q[0],q[1]);if(q.length<3)p.lineTo(q[0]+.01,q[1]);
   for(let i=2;i<q.length-2;i+=2)p.quadraticCurveTo(q[i],q[i+1],(q[i]+q[i+2])/2,(q[i+1]+q[i+3])/2);if(q.length>3)p.lineTo(q[q.length-2],q[q.length-1]);return s.path=p}
 function ink(s,o){const S=cam.k*D;g.save();g.setTransform(S,0,0,S,X(o.x),Y(o.y));g.strokeStyle=s.c;g.lineWidth=s.w;g.lineCap=g.lineJoin='round';if(s.a<1){g.globalCompositeOperation='multiply';g.globalAlpha=s.a}g.stroke(pathOf(s));g.restore()}
@@ -366,11 +366,11 @@ function zoomAt(x,y,f){camA=null;const w=toW(x,y),k=Math.min(KMAX,Math.max(KMIN,
 function go(x,y,w,h,now,maxK=KMAX){const t=66,b=innerWidth>1100?76:138,s=16,k=Math.min(maxK,(W-2*s)/w,Math.max(80,H-t-b)/h),c={k,x:x+w/2-W/2/k,y:y+h/2-(t+(H-t-b)/2)/k};
   if(now){camA=null;cam=c;draw();kick()}else{camA={t:0,a:{...cam},b:c};last=performance.now();draw()}}
 function fitAll(now){let a,b,c,d;
-  if(view==='libro'){const w=Math.max(...pages.map(p=>p.w)),h=Math.max(...pages.map(p=>p.h));[a,b,c,d]=[-w/2-8,-h/2,w/2+8,h/2]}else[a,b,c,d]=extent();
+  if(view==='libro'){const w=Math.max(...pages.map(p=>p.w)),h=Math.max(...pages.map(p=>p.h));[a,b,c,d]=[book.x-w/2-8,book.y-h/2,book.x+w/2+8,book.y+h/2]}else[a,b,c,d]=extent();
   if(W>620)for(const n of notes)if(n.p===view&&!n.hid){a=Math.min(a,n.x);b=Math.min(b,n.y);c=Math.max(c,n.x+n.w*n.s);d=Math.max(d,n.y+n.h*n.s)}
   go(a,b,c-a,d-b,now)}
 function goPage(i){if(!has(i))return;endEdit();select(null);cur=i;
-  if(view==='libro'){if(i!==spread){flip={a:spread,b:i,t:0};spread=i;if(pages[i].h*cam.k>H-130){camA=null;cam.y=-pages[i].h/2-70/cam.k}last=performance.now();draw()}}
+  if(view==='libro'){if(i!==spread){flip={a:spread,b:i,t:0};spread=i;if(pages[i].h*cam.k>H-130){camA=null;cam.y=book.y-pages[i].h/2-70/cam.k}last=performance.now();draw()}}
   else go(pos[i].x,pos[i].y,pages[i].w,pages[i].h);
   ui();save()}
 const step=d=>goPage(cur+d);
@@ -423,7 +423,7 @@ cv.addEventListener('pointerdown',e=>{
   if(h.note){const n=h.note,o=at(n.p),z=n===sel&&(o.x+n.x+n.w*n.s-w.x)*cam.k<20&&(o.y+n.y+n.h*n.s-w.y)*cam.k<20;
     drag={note:n,was:n===sel,w,s,n0:{...n},o,size:z,pre:snap()};notes.push(...notes.splice(notes.indexOf(n),1));select(n);return}
   select(null);
-  if(view==='mesa'&&h.page!==undefined&&(tool==='mover'||pages[h.page].h*cam.k<=H&&pages[h.page].w*cam.k<=W)){const i=h.page,p0={...pos[i]};drag={page:i,w,s,p0,pre:snap(),undoMove(){pos[i]=p0}};order.push(...order.splice(order.indexOf(i),1));cur=i;ui();draw()}
+  if(h.page!==undefined&&(tool==='mover'||pages[h.page].h*cam.k<=H&&pages[h.page].w*cam.k<=W)){if(view==='libro'){const p0=book;drag={book:1,w,s,p0,pre:snap(),undoMove(){book=p0}};return}const i=h.page,p0={...pos[i]};drag={page:i,w,s,p0,pre:snap(),undoMove(){pos[i]=p0}};order.push(...order.splice(order.indexOf(i),1));cur=i;ui();draw()}
 });
 cv.addEventListener('pointermove',e=>{
   if(!pts.has(e.pointerId)){if(e.pointerType==='mouse'&&doc&&(tool==='mano'||tool==='mover')&&!morph&&!flip){const s=xy(e),w=toW(s.x,s.y),h=hit(w.x,w.y);cv.style.cursor=h.note||h.page!==undefined&&linkAt(h.page,w.x-h.o.x,w.y-h.o.y)?'pointer':tool==='mano'?'grab':'move'}return}const s=xy(e);pts.set(e.pointerId,s);if(!drag)return;
@@ -433,6 +433,7 @@ cv.addEventListener('pointermove',e=>{
   if(!drag.moved&&Math.hypot(s.x-drag.s.x,s.y-drag.s.y)<4)return;drag.moved=1;
   if(drag.tx!==undefined){drag.x1=w.x-drag.o.x;drag.y1=w.y-drag.o.y;draw();return}
   if(drag.note){const n=drag.note,a=drag.n0;if(drag.size){n.w=Math.max(90,a.w+(w.x-drag.w.x)/n.s);n.mh=Math.max(60,a.h+(w.y-drag.w.y)/n.s);fitNote(n)}else{n.x=a.x+w.x-drag.w.x;n.y=a.y+w.y-drag.w.y}draw();return}
+  if(drag.book){book={x:drag.p0.x+w.x-drag.w.x,y:drag.p0.y+w.y-drag.w.y};draw();return}
   if(drag.page!==undefined){pos[drag.page]={x:drag.p0.x+w.x-drag.w.x,y:drag.p0.y+w.y-drag.w.y};draw();return}
   cam.x=drag.cam.x-(s.x-drag.s.x)/cam.k;cam.y=drag.cam.y-(s.y-drag.s.y)/cam.k;moved();
 });
@@ -444,7 +445,7 @@ function up(e){
   if(d.put&&e.type==='pointerup'){const a=parentAt(d.put,true),z=Math.min(1.1,1/cam.k),n={id:uid(),p:a.p,x:d.put.x-a.o.x,y:d.put.y-a.o.y,w:190,h:150,s:z,c:NC[0],t:''};drag=null;mark();notes.push(n);setTool(back);changed();return edit(n)}
   if(d.tx!==undefined){drag=null;draw();if(e.type==='pointerup')linkText(d);return}
   if(d.note){if(d.moved){commit();const n=d.note;if(!d.size){const lay=layout(),X=d.o.x+n.x,Y=d.o.y+n.y,cx=X+n.w*n.s/2,cy=Y+n.h*n.s/2;let q=view,o={x:0,y:0};for(const l of lay)if(cx>=l.x&&cx<=l.x+pages[l.i].w&&cy>=l.y&&cy<=l.y+pages[l.i].h){q=l.i;o=l}n.p=q;n.x=X-o.x;n.y=Y-o.y}}drag=null;changed();if(!d.moved)edit(d.note);return}
-  if(d.page!==undefined&&d.moved){commit();drag=null;changed();saveNow();kick();return}
+  if((d.book||d.page!==undefined)&&d.moved){commit();drag=null;changed();saveNow();kick();return}
   drag=null;
   if(!d.moved&&!d.er){const h=hit(toW(s.x,s.y).x,toW(s.x,s.y).y),now=performance.now();
     if(h.page!==undefined){const q=toW(s.x,s.y),k=(tool==='mano'||tool==='mover')&&linkAt(h.page,q.x-h.o.x,q.y-h.o.y);if(k)return openLink(k);cur=h.page;ui();if(now-tap.t<380&&Math.hypot(s.x-tap.x,s.y-tap.y)<12){const l=h.o,p=pages[h.page];go(l.x,l.y,p.w,p.h);tap.t=0;return}}
@@ -467,7 +468,7 @@ const names={[NC[0]]:'Amarillo',[NC[1]]:'Rosa',[NC[2]]:'Celeste',[NC[3]]:'Verde'
 const sw=a=>a.map(c=>`<button class="sw" data-c="${c}" aria-label="${names[c]}"><i style="background:${c}"></i></button>`).join('');
 let back='mano';
 function setTool(t){tool=t;if(t==='mano'||t==='mover'){back=t;try{localStorage.setItem('mesa-herramienta',t)}catch{}}for(const q of T)$('t-'+q[0]).setAttribute('aria-pressed',q[0]===t);const C=$('cols'),a=t==='lapiz'?PC:t==='resaltar'?HC:null;C.hidden=!a;if(a){C.innerHTML=sw(a);for(const b of C.children){b.setAttribute('aria-pressed',b.dataset.c===(t==='lapiz'?pen:hi));b.onclick=()=>{t==='lapiz'?pen=b.dataset.c:hi=b.dataset.c;setTool(t)}}}
-  cv.style.cursor={mano:'grab',mover:'move',nota:'copy',vincular:'text'}[t]||'crosshair';if(t==='vincular')say('Hacé clic en un renglón, o arrastrá para elegir el texto.',6000);if(t==='mover'&&view==='libro')say('Las hojas se mueven sueltas en la vista Mesa.')}
+  cv.style.cursor={mano:'grab',mover:'move',nota:'copy',vincular:'text'}[t]||'crosshair';if(t==='vincular')say('Hacé clic en un renglón, o arrastrá para elegir el texto.',6000);}
 for(const t of T)$('t-'+t[0]).onclick=()=>{endEdit();select(null);setTool(t[0])};
 $('pop').innerHTML=sw(NC)+'<button id="totx">Ir al texto</button><button id="hide">Ocultar</button><button id="del">Eliminar</button>';
 $('pop').onpointerdown=e=>e.preventDefault();

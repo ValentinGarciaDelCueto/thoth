@@ -9,7 +9,7 @@ Mesa de lectura con el nombre del dios egipcio de la escritura. Lector de PDF y 
 - Abre archivos PDF y Word (.docx).
 - Zoom de hasta 50.000 %: las letras se vuelven a dibujar en cada nivel y no se pixelan.
 - **Mesa:** cada hoja suelta. Se arrastran con el mouse y su lugar queda guardado.
-- **Libro:** todas las hojas en un solo bloque, una por vez.
+- **Libro:** todas las hojas en un solo bloque, una por vez. El bloque también se arrastra.
 - Post-its de texto o escritos a mano.
 - **Vincular:** une un texto del documento con su notita. Un clic en el texto la muestra o la oculta.
 - Lápiz, resaltador, borrador, deshacer y rehacer.
