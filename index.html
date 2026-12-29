@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Thoth</title>
-<meta name="claude:search" content="Thoth, mesa de lectura: lector de PDF y Word sobre una mesa virtual de madera oscura. Las hojas se reparten por la mesa o se juntan como un libro que se hojea, con zoom nítido sin pixelado. Permite pegar post-its, vincular un texto con su notita, escribir a mano, resaltar y borrar. Cada archivo trae un post-it con los atajos de teclado. Visor de documentos, lienzo infinito, lector con notas.">
+<meta name="claude:search" content="Thoth, mesa de lectura: lector de PDF y Word sobre una mesa virtual de madera oscura. Las hojas se reparten por la mesa o se juntan en un solo bloque que se pasa de a una, con zoom nítido sin pixelado. Permite pegar post-its, vincular un texto con su notita, escribir a mano, resaltar y borrar. Cada archivo trae un post-it con los atajos de teclado. Visor de documentos, lienzo infinito, lector con notas.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Kalam&display=swap">
 <style>
@@ -104,7 +104,7 @@ let saveT=0,warned=false;
 const save=()=>{clearTimeout(saveT);saveT=setTimeout(saveNow,400)};
 async function saveNow(){
   clearTimeout(saveT);if(!doc)return;
-  const ok=await idb('states',s=>s.put({id:doc.id,name:doc.name,n:pages.length,keys:1,ts:Date.now(),pos,order,notes,strokes:strokes.map(({path,...s})=>s),view,spread,cur,cam:{...cam}}),'readwrite');
+  const ok=await idb('states',s=>s.put({id:doc.id,name:doc.name,n:pages.length,keys:1,uno:1,ts:Date.now(),pos,order,notes,strokes:strokes.map(({path,...s})=>s),view,spread,cur,cam:{...cam}}),'readwrite');
   if(!ok&&!warned){warned=true;say('Este navegador no deja guardar. Las notas se pierden al cerrar.',9000)}
 }
 addEventListener('pagehide',saveNow);document.addEventListener('visibilitychange',()=>document.hidden&&saveNow());
@@ -145,7 +145,7 @@ async function typeset(html){
     for(const o of it){if(o.box)k.strokeRect(...o.box);else if(o.im)k.drawImage(o.im,o.x,o.y,o.w,o.h);else{k.font=o.f;k.fillText(o.t,o.x,o.y)}}
     k.font='9px Georgia,serif';k.textAlign='center';k.fillText(i+1,PW/2,PH-30);return{promise:Promise.resolve(),cancel(){}}}}));
 }
-const GUIDE=`<h1>Bienvenido a tu mesa</h1><p>Esta es una guía de ejemplo. Tocá <b>Abrir PDF o Word</b>, o arrastrá el archivo hasta acá, y sus hojas aparecen repartidas sobre la mesa.</p><h2>Moverse</h2><ul><li>Con <b>Mano</b> recorrés la mesa. De lejos, también movés hojas.</li><li>La rueda del mouse sube y baja.</li><li><b>Ctrl + rueda</b>, o pellizcar en táctil, acerca y aleja justo donde apuntás.</li><li>Doble clic en una hoja la pone en pantalla completa.</li></ul><h2>Probá el zoom con esta palabra</h2><p>hola</p><p>Acercate todo lo que quieras: las letras se vuelven a dibujar en cada nivel.</p><hr><h1>Mesa y libro</h1><p>En <b>Mesa</b> cada hoja está suelta. Elegí <b>Mover hoja</b> y arrastrala adonde quieras. <b>Repartir</b> las vuelve a poner en orden.</p><p>En <b>Libro</b> todas se juntan. Pasá las hojas con las flechas del teclado o los botones de abajo a la izquierda.</p><p>Al volver a la mesa, cada hoja regresa al lugar donde la habías dejado.</p><hr><h1>Anotar</h1><ul><li><b>Nota</b> pega un post-it donde hagas clic. Escribís directamente.</li><li><b>Vincular</b> une un texto con una notita. Tocá el texto para mostrarla u ocultarla.</li><li><b>Lápiz</b> escribe a mano sobre hojas, notas o la mesa.</li><li><b>Resaltar</b> marca texto.</li><li><b>Borrar</b> quita trazos.</li></ul><p>Lo que ponés sobre una hoja se mueve con ella. Todo queda guardado en este navegador.</p>`;
+const GUIDE=`<h1>Bienvenido a tu mesa</h1><p>Esta es una guía de ejemplo. Tocá <b>Abrir PDF o Word</b>, o arrastrá el archivo hasta acá, y sus hojas aparecen repartidas sobre la mesa.</p><h2>Moverse</h2><ul><li>Con <b>Mano</b> arrastrás las hojas, o la mesa si agarrás un lugar vacío.</li><li>La rueda del mouse sube y baja.</li><li><b>Ctrl + rueda</b>, o pellizcar en táctil, acerca y aleja justo donde apuntás.</li><li>Doble clic en una hoja la pone en pantalla completa.</li></ul><h2>Probá el zoom con esta palabra</h2><p>hola</p><p>Acercate todo lo que quieras: las letras se vuelven a dibujar en cada nivel.</p><hr><h1>Mesa y libro</h1><p>En <b>Mesa</b> cada hoja está suelta. Arrastrala adonde quieras y queda guardada ahí. Si estás muy cerca, usá <b>Mover hoja</b>. <b>Repartir</b> las vuelve a poner en orden.</p><p>En <b>Libro</b> todas se juntan en un solo bloque y ves una por vez. Pasalas con las flechas del teclado o los botones de abajo a la izquierda.</p><p>Al volver a la mesa, cada hoja regresa al lugar donde la habías dejado.</p><hr><h1>Anotar</h1><ul><li><b>Nota</b> pega un post-it donde hagas clic. Escribís directamente.</li><li><b>Vincular</b> une un texto con una notita. Tocá el texto para mostrarla u ocultarla.</li><li><b>Lápiz</b> escribe a mano sobre hojas, notas o la mesa.</li><li><b>Resaltar</b> marca texto.</li><li><b>Borrar</b> quita trazos.</li></ul><p>Lo que ponés sobre una hoja se mueve con ella. Todo queda guardado en este navegador.</p>`;
 
 /* ---------- post-it de atajos: uno por archivo y por vista ---------- */
 const KEYS=`ATAJOS
@@ -159,6 +159,7 @@ R  Resaltar
 B  Borrar trazos
 
 ← →  Pasar de hoja
+Espacio  Hoja siguiente
 ↑ ↓  Subir y bajar
 Rueda  Subir y bajar
 Shift + rueda  Ir a los lados
@@ -171,11 +172,11 @@ Ctrl + Z  Deshacer
 Ctrl + Y  Rehacer
 Esc  Terminar la nota
 Esc y Supr  Eliminar la nota`;
-const OLDK=KEYS.replace('T  Vincular texto a una notita\n','');
+const K2=KEYS.replace('Espacio  Hoja siguiente\n',''),OLDK=[K2,K2.replace('T  Vincular texto a una notita\n','')];
 const isKeys=n=>n.id.startsWith('atajos-')&&n.t===KEYS;
 const extent=()=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;pos.forEach((p,i)=>{a=Math.min(a,p.x);b=Math.min(b,p.y);c=Math.max(c,p.x+pages[i].w);d=Math.max(d,p.y+pages[i].h)});return[a,b,c,d]};
 function placeKeys(n){const[a,b,,d]=extent(),w=Math.max(...pages.map(p=>p.w)),h=Math.max(...pages.map(p=>p.h)),m=n.p==='mesa';
-  fitNote(n);n.s=(m?d-b:h)*.72/n.h;n.x=(m?a:-w)-n.w*n.s-40;n.y=m?b:-h/2}
+  fitNote(n);n.s=(m?d-b:h)*.72/n.h;n.x=(m?a:-w/2)-n.w*n.s-40;n.y=m?b:-h/2}
 function addKeys(){for(const p of['mesa','libro']){const n={id:'atajos-'+p,p,x:0,y:0,w:270,h:150,s:1,c:NC[2],t:KEYS};placeKeys(n);notes.push(n)}}
 
 /* ---------- texto de cada hoja: palabras con su lugar ---------- */
@@ -237,12 +238,12 @@ async function show(d){
   const ok=st&&st.n===a.length;
   pos=ok?st.pos:gridPos();order=ok?st.order:a.map((_,i)=>i);notes=ok?st.notes:[];strokes=ok?st.strokes:[];
   view=ok?st.view:'mesa';spread=ok?st.spread:0;cur=ok?st.cur:0;
-  const newKeys=!ok||!st.keys;if(newKeys)addKeys();notes.forEach(n=>{if(n.id.startsWith('atajos-')&&n.t===OLDK){n.t=KEYS;fitNote(n)}});
+  const newKeys=!ok||!st.keys;if(ok&&!st.uno){spread=Math.min(cur,a.length-1);notes.filter(n=>n.id==='atajos-libro'&&n.p==='libro').forEach(placeKeys)}if(newKeys)addKeys();notes.forEach(n=>{if(n.id.startsWith('atajos-')&&OLDK.includes(n.t)){n.t=KEYS;fitNote(n)}});
   if(!st&&d.id==='guia'){notes.push({id:'g1',p:1,x:330,y:560,w:190,h:150,s:1,c:NC[0],t:'Esto es un post-it. Tocame para cambiarme el texto.'});
     const q=[];for(let i=0;i<=30;i++)q.push(62+i*3.2,410+Math.sin(i*1.1)*2);strokes=[{p:0,c:PC[2],w:2,a:1,q}]}
   $('name').textContent=d.id==='guia'?'Guía de ejemplo':d.name;$('name').title=d.name;
   try{localStorage.setItem('mesa-ultimo',d.id)}catch{}
-  if(ok&&!newKeys)cam=st.cam;else fitAll(true);
+  if(ok&&!newKeys&&(st.uno||view==='mesa'))cam=st.cam;else fitAll(true);
   $('docs').hidden=true;say('');ui();changed();kick();return true;
 }
 function gridPos(){
@@ -252,18 +253,15 @@ function gridPos(){
 }
 
 /* ---------- ubicación de las hojas ---------- */
-const bookAt=(i,l)=>({x:l?-pages[i].w:0,y:-pages[i].h/2});
-const L=s=>2*s-1,R=s=>2*s,has=i=>i>=0&&i<pages.length,maxS=()=>Math.floor(pages.length/2);
+const bookAt=i=>({x:-pages[i].w/2,y:-pages[i].h/2}),has=i=>i>=0&&i<pages.length;
 function layout(){                                    // de abajo hacia arriba: {i,x,y,sx}
   if(morph){const e=ease(morph.t),b=morph.to==='libro'?e:1-e;
-    const o=[];for(let i=0;i<=L(spread);i++)if(has(i))o.push(i);for(let i=pages.length-1;i>=R(spread);i--)o.push(i);
-    return (b>.5?o:order).map(i=>{const q=bookAt(i,i<=L(spread));return{i,x:pos[i].x+(q.x-pos[i].x)*b,y:pos[i].y+(q.y-pos[i].y)*b,sx:1}})}
+    const o=pages.map((_,i)=>i).reverse().filter(i=>i!==spread);o.push(spread);
+    return (b>.5?o:order).map(i=>{const q=bookAt(i);return{i,x:pos[i].x+(q.x-pos[i].x)*b,y:pos[i].y+(q.y-pos[i].y)*b,sx:1}})}
   if(view==='mesa')return order.map(i=>({i,...pos[i],sx:1}));
-  const o=[],add=(i,l,sx=1)=>has(i)&&o.push({i,...bookAt(i,l),sx,x:l?-pages[i].w*sx:0});
-  if(flip){const{a,b}=flip,fw=b>a,c=Math.cos(Math.PI*ease(flip.t));
-    add(L(fw?a:b),1);add(R(fw?b:a),0);
-    if(c>0)add(fw?R(a):L(a),!fw,c);else add(fw?L(b):R(b),fw,-c)}
-  else{add(L(spread),1);add(R(spread),0)}
+  const o=[],add=(i,sx=1)=>has(i)&&o.push({i,...bookAt(i),sx});
+  if(flip){const{a,b}=flip,fw=b>a,e=ease(flip.t)*Math.PI/2;add(fw?b:a);add(fw?a:b,Math.max(1e-3,Math.min(.9999,fw?Math.cos(e):Math.sin(e))))}
+  else add(spread);
   return o;
 }
 const ease=t=>t<.5?2*t*t:1-(2-2*t)**2/2;
@@ -299,18 +297,18 @@ function paint(){
     const sh=Math.min(14*D,6*S);g.fillStyle='#0003';g.fillRect(x+sh*.5,y+sh,w,h);g.fillStyle='#fff';g.fillRect(x,y,w,h);
     if(p.base)g.drawImage(p.base,x,y,w,h);
     else if(h>40*D){g.fillStyle='#bbb';g.font=`${Math.min(h*.1,40*D)}px Figtree,sans-serif`;g.textAlign='center';g.fillText(l.i+1,x+w/2,y+h/2);g.textAlign='left'}
-    const s=p.sharp;if(s&&(!p.base||s.s>=Math.min(S,p.bs)*.999)){const r=S/s.s,X0=x+s.x*S*l.sx,Y0=y+s.y*S;
+    const s=p.sharp;if(s&&(!p.base||S>=.35&&s.s>=Math.min(S,p.bs)*.999)){const r=S/s.s,X0=x+s.x*S*l.sx,Y0=y+s.y*S;
       if(Math.abs(r-1)<1e-6&&l.sx===1)g.drawImage(s.c,Math.round(X0),Math.round(Y0));else g.drawImage(s.c,X0,Y0,s.c.width*r*l.sx,s.c.height*r)}
     if(l.sx<1){g.fillStyle=`rgba(0,0,0,${.13*(1-l.sx)})`;g.fillRect(x,y,w,h)}
-    else if(view==='libro'&&!morph){const left=l.x<0,q=Math.min(w*.07,60*S),a=left?x+w:x,G=g.createLinearGradient(a,0,a+(left?-q:q),0);G.addColorStop(0,'#0000002e');G.addColorStop(1,'#00000000');g.fillStyle=G;g.fillRect(left?a-q:a,y,q,h)}
+    else if(view==='libro'&&!morph){const q=Math.min(w*.03,24*S),G=g.createLinearGradient(x,0,x+q,0);G.addColorStop(0,'#0000001f');G.addColorStop(1,'#00000000');g.fillStyle=G;g.fillRect(x,y,q,h)}
     if(l.sx===1){links(l.i,l);if(drag?.tx===l.i&&drag.ws)mark1(rects(range(drag.ws,drag)),l,S,NC[0]);inks(l.i,l);sticks(l.i,l)}}
   if(!morph){sticks(view,{x:0,y:0});threads(lay)}
   if(live){const o=at(live.p);if(o)ink(live,o)}
   overlay();
   const pc=cam.k*75;$('zval').textContent=(pc<10?pc.toFixed(1):Math.round(pc).toLocaleString('es-AR'))+' %';
 }
-function pile(){const S=cam.k*D,n=pages.length,a=Math.max(0,L(spread)),b=Math.max(0,n-1-R(spread));
-  for(const[c,l]of[[a,1],[b,0]]){if(!c)continue;const p=pages[l?0:n-1],e=Math.min(9,c*.35);for(let j=4;j>0;j--){const d=e*j/4;g.fillStyle=j%2?'#d8d2ca':'#f3efe9';g.fillRect(X(l?-p.w-d:0),Y(-p.h/2+d*.5),(p.w+d)*S,p.h*S)}}}
+function pile(){const S=cam.k*D,c=pages.length-1-spread;if(c<1)return;const p=pages[spread],e=Math.min(9,2+c*.35);
+  for(let j=4;j>0;j--){const d=e*j/4;g.fillStyle=j%2?'#d8d2ca':'#f3efe9';g.fillRect(X(-p.w/2+d*.3),Y(-p.h/2+d*.6),(p.w+d*.7)*S,p.h*S)}}
 function pathOf(s){if(s.path)return s.path;const p=new Path2D,q=s.q;p.moveTo(q[0],q[1]);if(q.length<3)p.lineTo(q[0]+.01,q[1]);
   for(let i=2;i<q.length-2;i+=2)p.quadraticCurveTo(q[i],q[i+1],(q[i]+q[i+2])/2,(q[i+1]+q[i+3])/2);if(q.length>3)p.lineTo(q[q.length-2],q[q.length-1]);return s.path=p}
 function ink(s,o){const S=cam.k*D;g.save();g.setTransform(S,0,0,S,X(o.x),Y(o.y));g.strokeStyle=s.c;g.lineWidth=s.w;g.lineCap=g.lineJoin='round';if(s.a<1){g.globalCompositeOperation='multiply';g.globalAlpha=s.a}g.stroke(pathOf(s));g.restore()}
@@ -347,6 +345,7 @@ async function pump(){
     if(own!==pages||camA||flip||morph||drag?.pinch)break;
     const lay=layout(),mx=cam.x+W/2/cam.k,my=cam.y+H/2/cam.k;
     const near=lay.map(l=>({l,d:Math.hypot(l.x+pages[l.i].w/2-mx,l.y+pages[l.i].h/2-my)})).sort((a,b)=>a.d-b.d).map(o=>o.l);
+    if(view==='libro')for(const j of[spread+1,spread-1])if(has(j))near.push({i:j,...bookAt(j),sx:1});
     let i=-1,r=null;
     for(const l of near){r=need(l);if(r){i=l.i;break}}
     const seen=new Set(near.slice(0,view==='libro'?2:60).map(l=>l.i));
@@ -367,15 +366,15 @@ function zoomAt(x,y,f){camA=null;const w=toW(x,y),k=Math.min(KMAX,Math.max(KMIN,
 function go(x,y,w,h,now,maxK=KMAX){const t=66,b=innerWidth>1100?76:138,s=16,k=Math.min(maxK,(W-2*s)/w,Math.max(80,H-t-b)/h),c={k,x:x+w/2-W/2/k,y:y+h/2-(t+(H-t-b)/2)/k};
   if(now){camA=null;cam=c;draw();kick()}else{camA={t:0,a:{...cam},b:c};last=performance.now();draw()}}
 function fitAll(now){let a,b,c,d;
-  if(view==='libro'){const w=Math.max(...pages.map(p=>p.w)),h=Math.max(...pages.map(p=>p.h));[a,b,c,d]=[-w-8,-h/2,w+8,h/2]}else[a,b,c,d]=extent();
+  if(view==='libro'){const w=Math.max(...pages.map(p=>p.w)),h=Math.max(...pages.map(p=>p.h));[a,b,c,d]=[-w/2-8,-h/2,w/2+8,h/2]}else[a,b,c,d]=extent();
   if(W>620)for(const n of notes)if(n.p===view&&!n.hid){a=Math.min(a,n.x);b=Math.min(b,n.y);c=Math.max(c,n.x+n.w*n.s);d=Math.max(d,n.y+n.h*n.s)}
   go(a,b,c-a,d-b,now)}
 function goPage(i){if(!has(i))return;endEdit();select(null);cur=i;
-  if(view==='libro'){const s=Math.floor((i+1)/2);if(s!==spread){flip={a:spread,b:s,t:0};spread=s;last=performance.now();draw()}}
+  if(view==='libro'){if(i!==spread){flip={a:spread,b:i,t:0};spread=i;if(pages[i].h*cam.k>H-130){camA=null;cam.y=-pages[i].h/2-70/cam.k}last=performance.now();draw()}}
   else go(pos[i].x,pos[i].y,pages[i].w,pages[i].h);
   ui();save()}
-const step=d=>{if(view==='libro'){const s=Math.min(maxS(),Math.max(0,spread+d));if(s!==spread)goPage(Math.min(pages.length-1,Math.max(0,s?L(s):0)))}else goPage(cur+d)};
-function setView(v){if(v===view||!doc)return;endEdit();select(null);flip=null;if(v==='libro')spread=Math.floor((cur+1)/2);view=v;morph={to:v,t:0};last=performance.now();fitAll();ui();save()}
+const step=d=>goPage(cur+d);
+function setView(v){if(v===view||!doc)return;endEdit();select(null);flip=null;if(v==='libro')spread=cur;view=v;morph={to:v,t:0};last=performance.now();fitAll();ui();save()}
 
 /* ---------- notas ---------- */
 function select(n){sel=n;overlay();draw()}
@@ -398,8 +397,8 @@ function listNotes(){const P=$('notes');P.replaceChildren();const h=document.cre
   const all=mine.sort((a,b)=>(typeof a.p==='number'?a.p:1e9)-(typeof b.p==='number'?b.p:1e9));
   for(const n of all){const r=document.createElement('div');r.className='row';const b=document.createElement('button');b.textContent=n.t.trim()||(n.q?'(sin escribir)':'(nota a mano o vacía)');const s=document.createElement('small');s.textContent=w(n)+(n.q?`: «${n.q.t.length>90?n.q.t.slice(0,90)+'…':n.q.t}»`:'');b.append(s);b.onclick=()=>jump(n);r.append(b);P.append(r)}
   const c=document.createElement('button');c.className='go';c.style.marginTop='12px';c.textContent='Copiar todas';c.onclick=async()=>{try{await navigator.clipboard.writeText(doc.name+'\n\n'+all.map(n=>`[${w(n)}] ${n.q?`«${n.q.t}»\n`:''}${n.t}`).join('\n\n'));say('Notas copiadas.')}catch{say('El navegador no dejó copiar.')}};P.append(c)}
-function toText(n){endEdit();const i=n.q.p;cur=i;if(view==='libro')spread=Math.floor((i+1)/2);flip=null;ui();const o=at(i),r=n.q.r[0];select(null);go(o.x,o.y+r[1]-90,pages[i].w,220);draw()}
-function jump(n){endEdit();n.hid=false;if(typeof n.p==='number'){cur=n.p;if(view==='libro')spread=Math.floor((n.p+1)/2)}else if(n.p!==view){view=n.p;}
+function toText(n){endEdit();const i=n.q.p;cur=i;if(view==='libro')spread=i;flip=null;ui();const o=at(i),r=n.q.r[0];select(null);go(o.x,o.y+r[1]-90,pages[i].w,220);draw()}
+function jump(n){endEdit();n.hid=false;if(typeof n.p==='number'){cur=n.p;if(view==='libro')spread=n.p}else if(n.p!==view){view=n.p;}
   morph=flip=null;ui();const o=at(n.p);if(o){go(o.x+n.x-n.w*n.s*.6,o.y+n.y-n.h*n.s*.6,n.w*n.s*2.2,n.h*n.s*2.2);sel=n}if(W<760)$('notes').hidden=true;draw()}
 
 /* ---------- puntero ---------- */
@@ -424,7 +423,7 @@ cv.addEventListener('pointerdown',e=>{
   if(h.note){const n=h.note,o=at(n.p),z=n===sel&&(o.x+n.x+n.w*n.s-w.x)*cam.k<20&&(o.y+n.y+n.h*n.s-w.y)*cam.k<20;
     drag={note:n,was:n===sel,w,s,n0:{...n},o,size:z,pre:snap()};notes.push(...notes.splice(notes.indexOf(n),1));select(n);return}
   select(null);
-  if(view==='mesa'&&h.page!==undefined&&(tool==='mover'||pages[h.page].h*cam.k<H*.6)){const i=h.page,p0={...pos[i]};drag={page:i,w,s,p0,pre:snap(),undoMove(){pos[i]=p0}};order.push(...order.splice(order.indexOf(i),1));cur=i;ui();draw()}
+  if(view==='mesa'&&h.page!==undefined&&(tool==='mover'||pages[h.page].h*cam.k<=H&&pages[h.page].w*cam.k<=W)){const i=h.page,p0={...pos[i]};drag={page:i,w,s,p0,pre:snap(),undoMove(){pos[i]=p0}};order.push(...order.splice(order.indexOf(i),1));cur=i;ui();draw()}
 });
 cv.addEventListener('pointermove',e=>{
   if(!pts.has(e.pointerId)){if(e.pointerType==='mouse'&&doc&&(tool==='mano'||tool==='mover')&&!morph&&!flip){const s=xy(e),w=toW(s.x,s.y),h=hit(w.x,w.y);cv.style.cursor=h.note||h.page!==undefined&&linkAt(h.page,w.x-h.o.x,w.y-h.o.y)?'pointer':tool==='mano'?'grab':'move'}return}const s=xy(e);pts.set(e.pointerId,s);if(!drag)return;
@@ -445,7 +444,7 @@ function up(e){
   if(d.put&&e.type==='pointerup'){const a=parentAt(d.put,true),z=Math.min(1.1,1/cam.k),n={id:uid(),p:a.p,x:d.put.x-a.o.x,y:d.put.y-a.o.y,w:190,h:150,s:z,c:NC[0],t:''};drag=null;mark();notes.push(n);setTool(back);changed();return edit(n)}
   if(d.tx!==undefined){drag=null;draw();if(e.type==='pointerup')linkText(d);return}
   if(d.note){if(d.moved){commit();const n=d.note;if(!d.size){const lay=layout(),X=d.o.x+n.x,Y=d.o.y+n.y,cx=X+n.w*n.s/2,cy=Y+n.h*n.s/2;let q=view,o={x:0,y:0};for(const l of lay)if(cx>=l.x&&cx<=l.x+pages[l.i].w&&cy>=l.y&&cy<=l.y+pages[l.i].h){q=l.i;o=l}n.p=q;n.x=X-o.x;n.y=Y-o.y}}drag=null;changed();if(!d.moved)edit(d.note);return}
-  if(d.page!==undefined&&d.moved){commit();drag=null;changed();kick();return}
+  if(d.page!==undefined&&d.moved){commit();drag=null;changed();saveNow();kick();return}
   drag=null;
   if(!d.moved&&!d.er){const h=hit(toW(s.x,s.y).x,toW(s.x,s.y).y),now=performance.now();
     if(h.page!==undefined){const q=toW(s.x,s.y),k=(tool==='mano'||tool==='mover')&&linkAt(h.page,q.x-h.o.x,q.y-h.o.y);if(k)return openLink(k);cur=h.page;ui();if(now-tap.t<380&&Math.hypot(s.x-tap.x,s.y-tap.y)<12){const l=h.o,p=pages[h.page];go(l.x,l.y,p.w,p.h);tap.t=0;return}}
@@ -473,7 +472,7 @@ for(const t of T)$('t-'+t[0]).onclick=()=>{endEdit();select(null);setTool(t[0])}
 $('pop').innerHTML=sw(NC)+'<button id="totx">Ir al texto</button><button id="hide">Ocultar</button><button id="del">Eliminar</button>';
 $('pop').onpointerdown=e=>e.preventDefault();
 $('pop').onclick=e=>{const b=e.target.closest('button');if(!b||!sel)return;if(b.id==='del')return delNote(sel);if(b.id==='hide'){const n=sel;endEdit();n.hid=true;select(null);return changed()}if(b.id==='totx')return toText(sel);const n=sel;endEdit();mark();n.c=b.dataset.c;changed();overlay()};
-function ui(){const b=view==='libro';$('vm').setAttribute('aria-pressed',!b);$('vb').setAttribute('aria-pressed',b);$('grid').disabled=b;$('pg').value=cur+1;$('of').textContent='de '+pages.length;$('prev').disabled=b?spread<=0:cur<=0;$('next').disabled=b?spread>=maxS():cur>=pages.length-1}
+function ui(){const b=view==='libro';$('vm').setAttribute('aria-pressed',!b);$('vb').setAttribute('aria-pressed',b);$('grid').disabled=b;$('pg').value=cur+1;$('of').textContent='de '+pages.length;$('prev').disabled=cur<=0;$('next').disabled=cur>=pages.length-1}
 $('undo').onclick=()=>swap(undoS,redoS);$('redo').onclick=()=>swap(redoS,undoS);
 $('open').onclick=()=>$('file').click();$('file').onchange=e=>{const f=e.target.files[0];e.target.value='';openFile(f)};
 $('vm').onclick=()=>setView('mesa');$('vb').onclick=()=>setView('libro');
@@ -491,7 +490,7 @@ $('dl').onclick=async()=>{$('notes').hidden=true;const P=$('docs');if(!P.hidden)
 async function openId(id){if(id==='guia')return show({id,name:'Guía de ejemplo'});const f=await idb('files',s=>s.get(id));return f?show(f):false}
 addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase(),c=e.ctrlKey||e.metaKey;let ok=true;
   if(c&&k==='z')e.shiftKey?swap(redoS,undoS):swap(undoS,redoS);else if(c&&k==='y')swap(redoS,undoS);else if(c&&(k==='+'||k==='='))zoomAt(W/2,H/2,1.5);else if(c&&k==='-')zoomAt(W/2,H/2,1/1.5);else if(c&&k==='0')fitAll();
-  else if(c||e.altKey)ok=false;else if(k==='arrowright'||k==='pagedown')step(1);else if(k==='arrowleft'||k==='pageup')step(-1);
+  else if(c||e.altKey)ok=false;else if(k===' '&&e.target.tagName==='BUTTON')ok=false;else if(k==='arrowright'||k==='pagedown'||k===' '&&!e.shiftKey)step(1);else if(k==='arrowleft'||k==='pageup'||k===' ')step(-1);
   else if(k==='arrowdown'||k==='arrowup'){cam.y+=(k==='arrowdown'?90:-90)/cam.k;camA=null;moved()}
   else if(k==='+')zoomAt(W/2,H/2,1.5);else if(k==='-')zoomAt(W/2,H/2,1/1.5);
   else if((k==='delete'||k==='backspace')&&sel)delNote(sel);else if(k==='escape'){select(null);setTool('mano');$('notes').hidden=$('docs').hidden=true}

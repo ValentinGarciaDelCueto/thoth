@@ -1,6 +1,6 @@
 # Thoth
 
-Mesa de lectura con el nombre del dios egipcio de la escritura. Lector de PDF y Word sobre una mesa virtual. Las hojas se reparten por la mesa o se juntan como un libro, con zoom nítido y post-its.
+Mesa de lectura con el nombre del dios egipcio de la escritura. Lector de PDF y Word sobre una mesa virtual. Las hojas se reparten por la mesa o se juntan en un solo bloque, con zoom nítido y post-its.
 
 **Usar ahora:** https://valentingarciadelcueto.github.io/thoth/
 
@@ -8,8 +8,8 @@ Mesa de lectura con el nombre del dios egipcio de la escritura. Lector de PDF y 
 
 - Abre archivos PDF y Word (.docx).
 - Zoom de hasta 50.000 %: las letras se vuelven a dibujar en cada nivel y no se pixelan.
-- **Mesa:** cada hoja suelta, para mover y ordenar.
-- **Libro:** todas las hojas juntas, para pasarlas con las flechas.
+- **Mesa:** cada hoja suelta. Se arrastran con el mouse y su lugar queda guardado.
+- **Libro:** todas las hojas en un solo bloque, una por vez.
 - Post-its de texto o escritos a mano.
 - **Vincular:** une un texto del documento con su notita. Un clic en el texto la muestra o la oculta.
 - Lápiz, resaltador, borrador, deshacer y rehacer.
@@ -26,6 +26,7 @@ Mesa de lectura con el nombre del dios egipcio de la escritura. Lector de PDF y 
 | R | Resaltar |
 | B | Borrar trazos |
 | ← → | Pasar de hoja |
+| Espacio | Hoja siguiente |
 | Ctrl + rueda | Zoom |
 | Ctrl + 0 | Ver todo |
 | Ctrl + Z / Ctrl + Y | Deshacer / rehacer |
