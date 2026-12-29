@@ -37,7 +37,11 @@ Mesa de lectura. Lector de PDF y Word sobre una mesa virtual. Las hojas se repar
 
 ## Privacidad
 
-Los documentos y las notas se guardan solo en el navegador de cada persona (IndexedDB). No se suben a ningún servidor.
+Tus archivos no salen de tu computadora. Los documentos y las notas se guardan solo en tu navegador (IndexedDB) y no se suben a ningún servidor.
+
+- La página no carga nada de terceros: las librerías y la letra están en este repositorio.
+- Una política de seguridad (CSP) le impide conectarse a otros servidores para mandar datos.
+- Si compartís la computadora y el usuario del navegador, la otra persona puede ver tus documentos. Los borrás en **Mis documentos → Quitar**.
 
 ## Límites
 
@@ -47,10 +51,12 @@ Los documentos y las notas se guardan solo en el navegador de cada persona (Inde
 
 ## Desarrollo
 
-Es un solo archivo, `index.html`, sin compilación. Para probarlo en tu máquina:
+Sin compilación: `index.html` (estructura y estilo), `app.js` (la aplicación) y `lib/` (librerías). Para probarlo en tu máquina:
 
 ```
 python -m http.server
 ```
 
-Y abrí http://localhost:8000. Usa [pdf.js](https://github.com/mozilla/pdf.js) y [mammoth.js](https://github.com/mwilliamson/mammoth.js) desde una CDN, así que necesita conexión.
+Y abrí http://localhost:8000. No funciona abriendo `index.html` con doble clic.
+
+Usa [pdf.js](https://github.com/mozilla/pdf.js) 6.5.438, [mammoth.js](https://github.com/mwilliamson/mammoth.js) 1.13.1 y la letra [VT323](https://fonts.google.com/specimen/VT323). Sus licencias están en `lib/LICENCIAS.txt`.
