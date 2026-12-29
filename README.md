@@ -1,4 +1,8 @@
-# Thoth
+<h1 align="center">Thoth</h1>
+
+<p align="center">
+  <img src="ibis.png" alt="Ibis, el ave de Thoth, dibujado con caracteres ASCII" width="800">
+</p>
 
 Mesa de lectura. Lector de PDF y Word sobre una mesa virtual. Las hojas se reparten por la mesa o se juntan en un solo bloque, con zoom nítido y post-its.
 
