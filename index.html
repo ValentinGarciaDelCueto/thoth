@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="ibis.png">
 <title>Thoth</title>
-<meta name="claude:search" content="Thoth, mesa de lectura: lector de PDF y Word sobre una mesa virtual marrón, con barras y letra de terminal estilo ASCII y un ibis dibujado con caracteres. Las hojas se reparten por la mesa o se juntan en un solo bloque que se pasa de a una, con zoom nítido sin pixelado. Permite pegar post-its, vincular un texto con su notita, escribir a mano, resaltar y borrar. Cada archivo trae un post-it con los atajos de teclado. Visor de documentos, lienzo infinito, lector con notas.">
+<meta name="claude:search" content="Thoth, mesa de lectura: lector de PDF y Word sobre una mesa virtual marrón, con barras y letra de terminal estilo ASCII y un ibis dibujado con caracteres. Las hojas se reparten por la mesa o se juntan en un solo bloque que se pasa de a una, con zoom nítido sin pixelado. Permite juntar varios documentos en una misma mesa, unir ideas con hilos, pegar post-its, vincular un texto con su notita, escribir a mano, resaltar y borrar. Cada archivo trae un post-it con los atajos de teclado. Visor de documentos, lienzo infinito, lector con notas.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 @font-face{font-family:VT323;src:url(lib/vt323.woff2) format("woff2");font-display:swap}
@@ -35,7 +35,7 @@ button:disabled{opacity:.4;cursor:default;background:none;color:inherit}
 #logo{font-size:32px;color:var(--hot);padding:0 14px 0 4px}
 #open{color:var(--hot)}:where(html.h) #open:hover{color:var(--bar)}
 #open::before{content:"[+ "}#open::after{content:" ]"}
-#name{font:inherit;margin:0;padding:0 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px;color:var(--soft)}
+#name{font:inherit;margin:0;padding:0 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px;color:var(--soft)}
 #name::before{content:"/ "}
 .gap{flex:1}
 #mb{display:none}#more{display:contents}
@@ -50,13 +50,15 @@ button:disabled{opacity:.4;cursor:default;background:none;color:inherit}
 #zval{padding:0 2px}
 .box{position:absolute;z-index:3;display:flex;flex-wrap:wrap;align-items:center;max-width:calc(100% - 16px);padding:3px;background:var(--bar);border:2px dashed var(--line)}
 #cols{bottom:calc(var(--b) + 10px);left:50%;transform:translateX(-50%)}
-.sw{padding:0;min-width:44px}
+.sw{padding:0;min-width:44px}#fmt{display:flex;flex-wrap:wrap}#fmt button{min-width:42px;padding:0 6px}#ed span{line-height:inherit}
 .sw i{display:block;width:24px;height:24px;margin:auto}
 .sw[aria-pressed=true]{background:none}.sw[aria-pressed=true] i{outline:2px solid var(--ink);outline-offset:3px}
 #ed{user-select:text;-webkit-user-select:text;position:absolute;z-index:2;resize:none;border:0;outline:0;background:none;color:#1b100c;font-family:VT323,ui-monospace,Menlo,Consolas,monospace;overflow:hidden;margin:0;padding:0;line-height:1.0125;white-space:pre-wrap;overflow-wrap:anywhere;caret-color:#1b100c}
 .panel{position:absolute;z-index:4;top:calc(var(--t) + 10px);right:10px;width:min(380px,calc(100% - 20px));max-height:calc(100% - var(--t) - var(--b) - 20px);overflow:auto;background:var(--bar);border:2px dashed var(--line);padding:14px}
 .panel h2{margin:0 0 10px;font:inherit;color:var(--hot);white-space:nowrap;overflow:hidden}
 .panel h2::before{content:"+== "}.panel h2::after{content:" ======================================="}
+.panel label{display:block;color:var(--soft);margin-bottom:10px}.panel label input{display:block;width:100%;height:44px;margin-top:6px;padding:0 10px;background:none;border:2px dashed var(--line);color:var(--ink)}
+#ut{height:44px;width:260px;max-width:100%;padding:0 10px;background:none;border:0;user-select:text;-webkit-user-select:text}#ut::placeholder,.panel input::placeholder{color:var(--soft);opacity:1}
 .panel p{margin:6px 0 10px;color:var(--soft);line-height:1.1}
 .panel .go{color:var(--hot)}:where(html.h) .panel .go:hover{color:var(--bar)}.panel .go::before{content:"[ "}.panel .go::after{content:" ]"}
 .row{display:flex;align-items:center;border-top:2px dashed #6d4c3f}
@@ -67,22 +69,22 @@ button:disabled{opacity:.4;cursor:default;background:none;color:inherit}
 #msg{position:absolute;z-index:5;left:50%;top:calc(var(--t) + 12px);transform:translateX(-50%);background:var(--ink);color:var(--bar);padding:10px 14px;width:max-content;max-width:calc(100% - 32px);line-height:1.1}
 #msg::before{content:"> "}
 #drop{position:absolute;inset:14px;z-index:6;border:4px dashed var(--hot);background:#1b100ce6;display:grid;place-items:center;font-size:36px;pointer-events:none;text-align:center}
-@media(max-width:1160px){#tools{order:3;width:100%;justify-content:center;flex-wrap:wrap}#name{max-width:140px}}
+@media(max-width:1250px){#tools{order:3;width:100%;justify-content:center;flex-wrap:wrap}#name{max-width:140px}}
 @media(max-width:940px){#top button{padding:0 7px}#logo{padding-right:6px}}
-@media(max-width:860px){#name,.gap{display:none}}
+@media(max-width:1020px){#name,.gap{display:none}}
 @media(max-width:620px){
 .line{padding:2px 4px}#logo,#open span,#zg,#tools b,#tools i{display:none}
 #top .line{justify-content:space-between;flex-wrap:nowrap}#top button{padding:0 6px}
 #mb{display:block}#more{display:none;position:absolute;top:100%;right:0;flex-direction:column;background:var(--bar);border:2px dashed var(--line)}#more.open{display:flex}#more button{padding:0 18px;text-align:left}
-#tools{flex-wrap:nowrap}#tools button{flex:1 1 auto;padding:0 2px;min-width:0;font-size:20px}
+#tools{flex-wrap:nowrap}#tools button{flex:1 1 auto;padding:0 1px;min-width:0;font-size:19px}
 #nav button,#zoom button,#hist button{min-width:44px}
 }
-@media(max-width:385px){#nav button,#zoom button,#hist button{min-width:38px;padding:0}#top button{padding:0 3px}}
-@media(max-height:480px) and (min-width:621px){.rule,#zg,#tools b,#tools i,#name{display:none}.line{flex-wrap:nowrap}#tools{order:0;width:auto;flex-wrap:nowrap}#tools button{padding:0 5px}}
+@media(max-width:385px){#nav button,#zoom button,#hist button{min-width:38px;padding:0}#top button{padding:0 3px}#tools button{font-size:17px}}
+@media(max-height:480px) and (min-width:621px){.rule,#zg,#tools b,#tools i,#name,#logo,#open span{display:none}#top button{padding:0 6px}.line{flex-wrap:nowrap}#tools{order:0;width:auto;flex-wrap:nowrap}#tools button{padding:0 5px}}
 @media(max-width:620px),(max-height:480px){.writing #foot{display:none}}
 </style>
 <canvas id="c" tabindex="0" role="application" aria-label="Mesa con las hojas del documento"></canvas>
-<textarea id="ed" aria-label="Texto de la nota" hidden></textarea>
+<div id="ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Texto de la nota" spellcheck="false" hidden></div>
 
 <header id="top">
 <div class="line">
@@ -96,12 +98,14 @@ button:disabled{opacity:.4;cursor:default;background:none;color:inherit}
   <span id="more">
   <button id="grid" title="Volver a repartir las hojas en orden">Repartir</button>
   <button id="nl">Notas</button>
-  <button id="dl">Mis documentos</button>
+  <button id="ol">Documentos</button>
+  <button id="sh">Compartir</button>
+  <button id="dl">Mis mesas</button>
   </span>
 </div>
 <pre class="rule" id="r1" aria-hidden="true"></pre>
 </header>
-<input type="file" id="file" accept=".pdf,.docx,application/pdf" hidden>
+<input type="file" id="file" accept=".pdf,.docx,.thoth,application/pdf,application/octet-stream" multiple hidden>
 
 <footer id="foot">
 <pre class="rule" id="r2" aria-hidden="true"></pre>
@@ -122,10 +126,11 @@ button:disabled{opacity:.4;cursor:default;background:none;color:inherit}
 </footer>
 <div class="box" id="cols" hidden></div>
 <div class="box" id="pop" hidden></div>
+<div class="box" id="ub" hidden><input id="ut" maxlength="120" placeholder="¿Qué las une?" aria-label="Qué une a estas dos ideas"><button id="uok">Listo</button><button id="ux">Eliminar</button></div>
 <section class="panel" id="notes" hidden></section>
 <section class="panel" id="docs" hidden></section>
 <div id="msg" role="status" hidden></div>
-<div id="drop" hidden>Soltá el PDF o Word acá</div>
+<div id="drop" hidden>Soltá los PDF o Word acá</div>
 
 <script src="lib/mammoth.browser.min.js" defer></script>
 <script src="app.js" defer></script>
