@@ -58,7 +58,7 @@ async function typeset(html){
     for(const o of it){if(o.box)k.strokeRect(...o.box);else if(o.im)k.drawImage(o.im,o.x,o.y,o.w,o.h);else{k.font=o.f;k.fillText(o.t,o.x,o.y)}}
     k.font='9px Georgia,serif';k.textAlign='center';k.fillText(i+1,PW/2,PH-30);return{promise:Promise.resolve(),cancel(){}}}}));
 }
-const GUIDE=`<h1>Bienvenido a tu mesa</h1><p>Esta es una guía de ejemplo. Tocá <b>Abrir PDF o Word</b>, o arrastrá el archivo hasta acá, y sus hojas aparecen repartidas sobre la mesa. <b>Tus archivos no salen de tu computadora.</b></p><h2>Moverse</h2><ul><li>Con <b>Mano</b> arrastrás las hojas, o la mesa si agarrás un lugar vacío.</li><li>La rueda del mouse sube y baja.</li><li><b>Ctrl + rueda</b>, o pellizcar en táctil, acerca y aleja justo donde apuntás.</li><li>Doble clic en una hoja la pone en pantalla completa.</li></ul><h2>Probá el zoom con esta palabra</h2><p>hola</p><p>Acercate todo lo que quieras: las letras se vuelven a dibujar en cada nivel.</p><hr><h1>Mesa y libro</h1><p>En <b>Mesa</b> cada hoja está suelta. Arrastrala adonde quieras y queda guardada ahí. Si estás muy cerca, usá <b>Mover hoja</b>. <b>Repartir</b> las vuelve a poner en orden.</p><p>Podés sumar varios documentos a la misma mesa: cada vez que abrís uno, se agrega al lado. Arrastrá su título para mover todas sus hojas juntas.</p><p>En <b>Libro</b> todas se juntan en un solo bloque y ves una por vez. El bloque también se arrastra. Pasalas con las flechas del teclado o los botones de abajo a la izquierda.</p><p>Al volver a la mesa, cada hoja regresa al lugar donde la habías dejado.</p><hr><h1>Anotar</h1><ul><li><b>Nota</b> pega un post-it donde hagas clic. Escribís directamente.</li><li><b>Vincular</b> une un texto con una notita. Tocá el texto para mostrarla u ocultarla.</li><li><b>Unir</b> tiende un hilo entre dos ideas, aunque sean de documentos distintos. Arrastrá de un texto o nota a otro, o tocá uno y después el otro.</li><li>Estirá cualquier borde de un post-it para cambiarle el tamaño.</li><li><b>Lápiz</b> escribe a mano sobre hojas, notas o la mesa.</li><li><b>Resaltar</b> marca texto.</li><li><b>Borrar</b> quita trazos.</li></ul><p>Lo que ponés sobre una hoja se mueve con ella. Todo queda guardado en este navegador.</p>`;
+const GUIDE=`<h1>Bienvenido a tu mesa</h1><p>Esta es una guía de ejemplo. Tocá <b>Abrir PDF o Word</b>, o arrastrá el archivo hasta acá, y sus hojas aparecen repartidas sobre la mesa. <b>Tus archivos no salen de tu computadora.</b></p><h2>Moverse</h2><ul><li>Con <b>Mano</b> arrastrás las hojas, o la mesa si agarrás un lugar vacío.</li><li>La rueda del mouse sube y baja.</li><li><b>Ctrl + rueda</b>, o pellizcar en táctil, acerca y aleja justo donde apuntás.</li><li>Doble clic en una hoja la pone en pantalla completa.</li></ul><h2>Probá el zoom con esta palabra</h2><p>hola</p><p>Acercate todo lo que quieras: las letras se vuelven a dibujar en cada nivel.</p><hr><h1>Mesa y libro</h1><p>En <b>Mesa</b> cada hoja está suelta. Arrastrala adonde quieras y queda guardada ahí. Si estás muy cerca, usá <b>Mover hoja</b>. <b>Repartir</b> las vuelve a poner en orden.</p><p>Podés sumar varios documentos a la misma mesa: cada vez que abrís uno, se agrega al lado. Arrastrá su título para mover todas sus hojas juntas.</p><p>En <b>Libro</b> todas se juntan en un solo bloque y ves una por vez. El bloque también se arrastra. Pasalas con las flechas del teclado o los botones de abajo a la izquierda.</p><p>Al volver a la mesa, cada hoja regresa al lugar donde la habías dejado.</p><hr><h1>Anotar</h1><ul><li><b>Nota</b> pega un post-it donde hagas clic. Escribís directamente.</li><li><b>Vincular</b> une un texto con una notita. Tocá el texto y se abre su notita, en Mesa o en Libro.</li><li><b>Unir</b> tiende un hilo entre dos ideas, aunque sean de documentos distintos. Arrastrá de un texto o nota a otro, o tocá uno y después el otro.</li><li>Estirá cualquier borde de un post-it para cambiarle el tamaño.</li><li><b>Lápiz</b> escribe a mano sobre hojas, notas o la mesa.</li><li><b>Resaltar</b> marca texto.</li><li><b>Borrar</b> quita trazos.</li></ul><p>Lo que ponés sobre una hoja se mueve con ella. Todo queda guardado en este navegador.</p>`;
 
 /* ---------- post-it de atajos: uno por archivo y por vista ---------- */
 const KEYS=`ATAJOS
@@ -165,7 +165,7 @@ const grab=(q,s,w)=>({tx:q.i,s,o:q,x0:w.x-q.x,y0:w.y-q.y,x1:w.x-q.x,y1:w.y-q.y,v
 
 /* ---------- uniones: hilos entre ideas ---------- */
 const byId=id=>notes.find(n=>n.id===id),nom=n=>n.t.trim().replace(/\s+/g,' ')||(n.q?'«'+n.q.t+'»':'(nota a mano)');
-const anchor=(n,lay)=>{if(!n)return null;if(n.hid&&n.q){const o=at(n.q.p,lay),q=n.q.r[0];return o&&{x:o.x+q[0],y:o.y+q[1],w:q[2],h:q[3]}}const o=at(n.p,lay);return o&&{x:o.x+n.x,y:o.y+n.y,w:n.w*n.s,h:n.h*n.s}};
+const anchor=(n,lay)=>{if(!n)return null;if(n.hid&&n.q){const o=at(n.q.p,lay),q=n.q.r[0];return o&&{x:o.x+q[0],y:o.y+q[1],w:q[2],h:q[3]}}const o=at(n.p,lay);return o&&{x:o.x+NX(n),y:o.y+NY(n),w:n.w*n.s,h:n.h*n.s}};
 function border(r,tx,ty){const cx=r.x+r.w/2,cy=r.y+r.h/2,dx=tx-cx,dy=ty-cy,f=Math.min(1,Math.min(dx?r.w/2/Math.abs(dx):9,dy?r.h/2/Math.abs(dy):9));return[cx+dx*f,cy+dy*f]}
 function geo(u,lay){const a=anchor(byId(u.a),lay),b=anchor(byId(u.b),lay);if(!a||!b)return null;const[x0,y0]=border(a,b.x+b.w/2,b.y+b.h/2),[x1,y1]=border(b,a.x+a.w/2,a.y+a.h/2);return{x0,y0,x1,y1}}
 function thread(q,bold){const a=X(q.x0),b=Y(q.y0),c=X(q.x1),d=Y(q.y1);g.lineCap='round';for(const[k,w]of[['#1b100c88',bold?7:5],[bold?'#ff4b3e':'#d3202a',bold?4:2.6]]){g.strokeStyle=k;g.lineWidth=w*D;g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()}
@@ -189,12 +189,12 @@ $('uok').onclick=()=>closeU();
 function showU(u){const a=byId(u.a),b=byId(u.b);endEdit();closeU();const m=view!=='mesa'&&[a,b].every(n=>n.p!=='libro');if(m){view='mesa';morph=flip=null}for(const n of[a,b])n.hid=false;ui();const p=[a,b].map(n=>anchor(n,layout())).filter(Boolean);if(!p.length)return;
   const x=Math.min(...p.map(r=>r.x)),y=Math.min(...p.map(r=>r.y)),X1=Math.max(...p.map(r=>r.x+r.w)),Y1=Math.max(...p.map(r=>r.y+r.h)),M=(X1-x+Y1-y)*.08+30;go(x-M,y-M,X1-x+2*M,Y1-y+2*M,false,2);$('notes').hidden=true;if(p.length===2)openU(u);save()}
 const linkAt=(i,x,y)=>notes.findLast(n=>n.q&&n.q.p===i&&n.q.r.some(r=>x>=r[0]-1&&x<=r[0]+r[2]+1&&y>=r[1]-1&&y<=r[1]+r[3]+2));
-function openLink(n){endEdit();const o=at(n.p),x=o&&(o.x+n.x-cam.x)*cam.k,y=o&&(o.y+n.y-cam.y)*cam.k,vis=o&&x>-20&&y>-20&&x<W-40&&y<H-90;
-  if(!n.hid&&vis){n.hid=true;select(null);return changed()}
-  n.hid=false;if(!vis||NF*n.s*cam.k<9)jump(n);else select(n);changed()}
+function openLink(n,again){endEdit();const o=at(n.p),x=o&&(o.x+NX(n)-cam.x)*cam.k,y=o&&(o.y+NY(n)-cam.y)*cam.k,vis=o&&x>-20&&y>TB()-20&&x<W-40&&y<H-FB()-20;
+  if(!n.hid&&vis&&again){n.hid=true;select(null);return changed()}
+  n.hid=false;if(!vis||NF*n.s*cam.k<9)verNota(n);else select(n);changed()}
 function links(i,l){const S=cam.k*D;for(const n of notes)if(n.q&&n.q.p===i)mark1(n.q.r,l,S,n.c)}
 function mark1(R,l,S,c){g.save();g.setTransform(S,0,0,S,X(l.x),Y(l.y));g.globalCompositeOperation='multiply';for(const r of R){g.globalAlpha=.45;g.fillStyle=c;g.fillRect(...r);g.globalAlpha=1;g.fillStyle='#1648d6';g.fillRect(r[0],r[1]+r[3],r[2],Math.max(.7,r[3]*.06))}g.restore()}
-function threads(lay){for(const n of notes)if(n.q&&!n.hid){const a=at(n.q.p,lay),b=at(n.p,lay);if(!a||!b)continue;const r=n.q.r[n.q.r.length-1],w=n.w*n.s,h=n.h*n.s,x0=a.x+r[0]+Math.min(r[2],12),y0=a.y+r[1]+r[3],nx=b.x+n.x,ny=b.y+n.y,x1=Math.max(nx,Math.min(nx+w,x0)),y1=Math.max(ny,Math.min(ny+h,y0));if(Math.hypot(x1-x0,y1-y0)<1)continue;
+function threads(lay){for(const n of notes)if(n.q&&!n.hid){const a=at(n.q.p,lay),b=at(n.p,lay);if(!a||!b)continue;const r=n.q.r[n.q.r.length-1],w=n.w*n.s,h=n.h*n.s,x0=a.x+r[0]+Math.min(r[2],12),y0=a.y+r[1]+r[3],nx=b.x+NX(n),ny=b.y+NY(n),x1=Math.max(nx,Math.min(nx+w,x0)),y1=Math.max(ny,Math.min(ny+h,y0));if(Math.hypot(x1-x0,y1-y0)<1)continue;
   g.strokeStyle='#1648d6';g.lineWidth=1.6*D;g.beginPath();g.moveTo(X(x0),Y(y0));g.lineTo(X(x1),Y(y1));g.stroke();g.fillStyle='#1648d6';g.beginPath();g.arc(X(x1),Y(y1),3.5*D,0,7);g.fill()}}
 
 /* ---------- abrir ---------- */
@@ -254,7 +254,7 @@ async function openMesa(id){
   const newKeys=!ok||!st.keys;if(ok&&!st.uno){spread=Math.min(cur,all.length-1);notes.filter(n=>n.id==='atajos-libro'&&n.p==='libro').forEach(placeKeys)}if(newKeys)addKeys();if(ok&&st.ibis)ibis=st.ibis;else setIbis();const nuevo=ok&&!st.asc;notes.forEach(n=>{if(n.id.startsWith('atajos-')&&(OLDK.includes(n.t)||isKeys(n)&&n.t!==HELP)){n.t=HELP;delete n.r;fitNote(n)}if(nuevo&&isKeys(n)&&(n.p==='mesa'&&n.x<extent()[0]||n.p==='libro'&&n.x<0))placeKeys(n)});
   if(!ok&&id==='guia'){notes.push({id:'g1',p:1,x:330,y:560,w:190,h:150,s:1,c:NC[0],t:'Esto es un post-it. Tocame para cambiarme el texto.'});
     const q=[];for(let i=0;i<=30;i++)q.push(62+i*3.2,410+Math.sin(i*1.1)*2);strokes=[{p:0,c:PC[2],w:2,a:1,q}]}
-  remember();if(ok&&!newKeys&&!nuevo)cam=st.cam;else fitAll(true);
+  settle();remember();if(ok&&!newKeys&&!nuevo)cam=st.cam;else fitAll(true);
   $('docs').hidden=true;say(bad?'No se pudo leer algún documento. Tus notas siguen ahí.':'',bad?8000:0);ui();changed();kick();return true;
 }
 async function gcFiles(ids){await saveNow();const st=await idb('states',s=>s.getAll())||[];for(const id of ids)if(!st.some(s=>docsOf(s).some(d=>d.id===id)))await idb('files',s=>s.delete(id),'readwrite')}
@@ -314,12 +314,20 @@ function layout(){                                    // de abajo hacia arriba: 
   return o;
 }
 const ease=t=>t<.5?2*t*t:1-(2-2*t)**2/2;
-const at=(p,lay=layout())=>{if(typeof p==='string'){if(p==='mesa'||p==='libro')return p===view&&!morph?{x:0,y:0}:null;const n=notes.find(n=>n.id===p),o=n&&at(n.p,lay);return o&&{x:o.x+n.x,y:o.y+n.y}}const l=lay.find(l=>l.i===p);return l&&l.sx===1?l:null};
+const inPg=n=>view==='libro'&&typeof n.p==='number'&&pages[n.p];
+const NX=n=>{const P=inPg(n);return P?Math.max(-n.w*n.s-12,Math.min(P.w+12,n.x)):n.x},NY=n=>{const P=inPg(n);return P?Math.max(-n.h*n.s*.5,Math.min(P.h-n.h*n.s*.5,n.y)):n.y};
+const out=n=>{const P=typeof n.p==='number'&&pages[n.p],x=NX(n),y=NY(n);return!!P&&(x<0||y<0||x+n.w*n.s>P.w||y+n.h*n.s>P.h)};
+/* un post-it vinculado es siempre de la hoja de su texto; en Libro, los demás son de la hoja a la vista */
+function rehome(n,X,Y,i,o){n.p=i;n.x=X-o.x;n.y=Y-o.y}
+function settle(){for(const n of notes){if(isKeys(n)||n.id.startsWith('atajos-'))continue;const i=n.q?n.q.p:n.p==='libro'?spread:null;if(i===null||n.p===i||!pages[i])continue;
+  if(n.p==='libro')rehome(n,n.x,n.y,i,bookAt(i));else{const a=n.p==='mesa'?{x:0,y:0}:pos[n.p];rehome(n,a.x+n.x,a.y+n.y,i,pos[i])}}}
+const at=(p,lay=layout())=>{if(typeof p==='string'){if(p==='mesa'||p==='libro')return p===view&&!morph?{x:0,y:0}:null;const n=notes.find(n=>n.id===p),o=n&&at(n.p,lay);return o&&{x:o.x+NX(n),y:o.y+NY(n)}}const l=lay.find(l=>l.i===p);return l&&l.sx===1?l:null};
 const toW=(x,y)=>({x:cam.x+x/cam.k,y:cam.y+y/cam.k});
 function hit(wx,wy){
-  const lay=layout(),on=(p,o)=>{for(let j=notes.length-1;j>=0;j--){const n=notes[j];if(n.p===p&&!n.hid&&wx>=o.x+n.x&&wx<=o.x+n.x+n.w*n.s&&wy>=o.y+n.y&&wy<=o.y+n.y+n.h*n.s)return n}};
+  const lay=layout(),on=(p,o,top)=>{for(let j=notes.length-1;j>=0;j--){const n=notes[j];if(n.p===p&&!n.hid&&(top===undefined||out(n)===top)&&wx>=o.x+NX(n)&&wx<=o.x+NX(n)+n.w*n.s&&wy>=o.y+NY(n)&&wy<=o.y+NY(n)+n.h*n.s)return n}};
   let n=on(view,{x:0,y:0});if(n)return{note:n};
-  for(let j=lay.length-1;j>=0;j--){const l=lay[j],p=pages[l.i];if(l.sx!==1)continue;if(n=on(l.i,l))return{note:n};if(wx>=l.x&&wx<=l.x+p.w&&wy>=l.y&&wy<=l.y+p.h)return{page:l.i,o:l}}
+  for(let j=lay.length-1;j>=0;j--)if(lay[j].sx===1&&(n=on(lay[j].i,lay[j],true)))return{note:n};
+  for(let j=lay.length-1;j>=0;j--){const l=lay[j],p=pages[l.i];if(l.sx!==1)continue;if(n=on(l.i,l,false))return{note:n};if(wx>=l.x&&wx<=l.x+p.w&&wy>=l.y&&wy<=l.y+p.h)return{page:l.i,o:l}}
   const lb=labels().find(l=>wx>=l.x&&wx<=l.x+l.w&&wy>=l.y&&wy<=l.y+l.h);return lb?{label:lb.d}:{};
 }
 
@@ -354,7 +362,8 @@ function paint(){
       if(Math.abs(r-1)<1e-6&&l.sx===1)g.drawImage(s.c,Math.round(X0),Math.round(Y0));else g.drawImage(s.c,X0,Y0,s.c.width*r*l.sx,s.c.height*r)}
     if(l.sx<1){g.fillStyle=`rgba(0,0,0,${.13*(1-l.sx)})`;g.fillRect(x,y,w,h)}
     else if(view==='libro'&&!morph){const q=Math.min(w*.03,24*S),G=g.createLinearGradient(x,0,x+q,0);G.addColorStop(0,'#0000001f');G.addColorStop(1,'#00000000');g.fillStyle=G;g.fillRect(x,y,q,h)}
-    if(l.sx===1){links(l.i,l);if(drag?.tx===l.i&&drag.ws)mark1(rects(range(drag.ws,drag)),l,S,NC[0]);if(desde?.tx===l.i&&pages[l.i].ws)mark1(rects(range(pages[l.i].ws,desde)),l,S,NC[1]);inks(l.i,l);sticks(l.i,l)}}
+    if(l.sx===1){links(l.i,l);if(drag?.tx===l.i&&drag.ws)mark1(rects(range(drag.ws,drag)),l,S,NC[0]);if(desde?.tx===l.i&&pages[l.i].ws)mark1(rects(range(pages[l.i].ws,desde)),l,S,NC[1]);inks(l.i,l);sticks(l.i,l,false)}}
+  for(const l of lay)if(l.sx===1)sticks(l.i,l,true);
   if(!morph){sticks(view,{x:0,y:0});threads(lay);drawU(lay)}
   if(live){const o=at(live.p);if(o)ink(live,o)}
   overlay();placeU();
@@ -381,14 +390,14 @@ function flow(n){const W=n.w-2*PAD,c=memo.get(n);if(c&&c.W===W&&c.t===n.t&&c.r==
 const QF='16px '+MONO;
 function quote(n){if(!n.q)return[];const l=wrap('«'+n.q.t+'»',n.w-2*PAD,QF);return l.length>2?[l[0],l[1].trimEnd().slice(0,-2)+'…»']:l}
 const qh=n=>n.q?quote(n).length*14+6:0;
-function sticks(p,o){for(const n of notes)if(n.p===p&&!n.hid){const S=cam.k*D*n.s,x=X(o.x+n.x),y=Y(o.y+n.y);
+function sticks(p,o,top){for(const n of notes)if(n.p===p&&!n.hid&&(top===undefined||out(n)===top)){const S=cam.k*D*n.s,x=X(o.x+NX(n)),y=Y(o.y+NY(n));
   if(x>cv.width||y>cv.height||x+n.w*S<0||y+n.h*S<0)continue;
   g.save();g.setTransform(S,0,0,S,x,y);g.fillStyle='#0003';g.fillRect(2,4,n.w,n.h);g.fillStyle=n.c;g.fillRect(0,0,n.w,n.h);g.fillStyle='#1b100c99';g.font=NP+'px '+MONO;g.fillText('+'+'-'.repeat(Math.max(0,Math.floor(n.w/8)-2))+'+',0,PAD+1);
   if(n===sel){g.strokeStyle='#251712';g.lineWidth=2*D/S;g.strokeRect(0,0,n.w,n.h)}
   if(n.w*S>60*D){const q=Math.min(16*D/S,n.h*.3);g.fillStyle=n===sel?'#251712':'#25171288';g.beginPath();g.moveTo(n.w,n.h-q);g.lineTo(n.w,n.h);g.lineTo(n.w-q,n.h);g.fill()}
   if(n.q){const Q=quote(n);g.font=QF;g.fillStyle='#1648d6';Q.forEach((l,i)=>g.fillText(l,PAD,PAD+13+i*14))}
   if(n!==editing){const qy=qh(n);g.fillStyle='#251712';g.textBaseline='alphabetic';for(const l of flow(n).L)for(const q of l.s){const x=PAD+q.x,y=PAD+6+qy+l.y+l.h*.79,z=SZ(q.o.z);g.font=fnt(q.o);g.fillText(q.t,x,y);if(q.o.u)g.fillRect(x,y+z*.09,q.w,Math.max(1,z*.06))}}
-  g.restore();inks(n.id,{x:o.x+n.x,y:o.y+n.y})}}
+  g.restore();inks(n.id,{x:o.x+NX(n),y:o.y+NY(n)})}}
 
 /* ---------- nitidez: vuelve a dibujar solo lo visible, a la resolución exacta ---------- */
 let job=null,kt=0,busy=false;
@@ -434,6 +443,7 @@ function go(x,y,w,h,now,maxK=KMAX){const t=TB()+14,b=FB()+14,s=16,k=Math.min(max
 function fitAll(now){let a,b,c,d;
   if(view==='libro'){const w=MW(),h=MH();[a,b,c,d]=[book.x-w/2-8,book.y-h/2,book.x+w/2+8,book.y+h/2]}else{[a,b,c,d]=extent();for(const l of labels())b=Math.min(b,l.y)}
   if(W>620){const o=ibisAt();if(o){a=Math.min(a,o.x);b=Math.min(b,o.y);d=Math.max(d,o.y+IH*o.s)}}
+  if(view==='mesa')for(const n of notes)if(!n.hid&&out(n)){const o=pos[n.p];a=Math.min(a,o.x+n.x);b=Math.min(b,o.y+n.y);c=Math.max(c,o.x+n.x+n.w*n.s);d=Math.max(d,o.y+n.y+n.h*n.s)}
   if(W>620)for(const n of notes)if(n.p===view&&!n.hid){a=Math.min(a,n.x);b=Math.min(b,n.y);c=Math.max(c,n.x+n.w*n.s);d=Math.max(d,n.y+n.h*n.s)}
   go(a,b,c-a,d-b,now)}
 function goPage(i){if(!has(i))return;endEdit();select(null);cur=i;
@@ -446,9 +456,9 @@ function setView(v){if(v===view||!doc)return;endEdit();select(null);flip=null;if
 /* ---------- notas ---------- */
 function select(n){sel=n;overlay();draw()}
 function fitNote(n){n.h=Math.max(n.mh||150,flow(n).h+PAD*2+6+qh(n))}
-function edit(n){endEdit();const o=at(n.p);if(!o)return;const px=NF*n.s*cam.k;if(px<12||px>60)go(o.x+n.x-n.w*n.s*.5,o.y+n.y-n.h*n.s*.5,n.w*n.s*2,n.h*n.s*2,false,1.4/n.s);
+function edit(n){endEdit();const o=at(n.p);if(!o)return;const px=NF*n.s*cam.k;if(px<12||px>60)go(o.x+NX(n)-n.w*n.s*.5,o.y+NY(n)-n.h*n.s*.5,n.w*n.s*2,n.h*n.s*2,false,1.4/n.s);
   sel=editing=n;fill(runs(n));eU=[];edit.pre=snap();edit.t=JSON.stringify(runs(n));ed.hidden=false;document.body.classList.add('writing');reveal();overlay();ed.focus({preventScroll:true});setSel(n.t.length,n.t.length);draw()}
-function reveal(){const n=editing,o=n&&at(n.p);if(!o||camA)return;const v=self.visualViewport,S=cam.k*n.s,x=(o.x+n.x-cam.x)*cam.k,y=(o.y+n.y-cam.y)*cam.k,w=n.w*S,h=n.h*S;
+function reveal(){const n=editing,o=n&&at(n.p);if(!o||camA)return;const v=self.visualViewport,S=cam.k*n.s,x=(o.x+NX(n)-cam.x)*cam.k,y=(o.y+NY(n)-cam.y)*cam.k,w=n.w*S,h=n.h*S;
   const t=TB()+8,b=Math.min(H-FB(),v&&v.scale===1?v.offsetTop+v.height:H)-8,dx=x<8||w>W-16?x-8:x+w>W-8?x+w-W+8:0,dy=y+h>b?Math.min(y+h-b,y-t):y<t?y-t:0;
   if(dx||dy){cam={...cam,x:cam.x+dx/cam.k,y:cam.y+dy/cam.k};moved()}}
 self.visualViewport?.addEventListener('resize',()=>setTimeout(reveal,60));
@@ -481,7 +491,7 @@ ed.addEventListener('keydown',e=>{const c=e.ctrlKey||e.metaKey,k=e.key.toLowerCa
 ed.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==ed)endEdit()},0));
 ed.addEventListener('wheel',e=>wheel(e),{passive:false});
 function overlay(){const P=$('pop'),n=sel,o=n&&notes.includes(n)&&at(n.p);P.hidden=!o||!!drag?.moved;if(!o)return;
-  const S=cam.k*n.s,x=(o.x+n.x-cam.x)*cam.k,y=(o.y+n.y-cam.y)*cam.k;
+  const S=cam.k*n.s,x=(o.x+NX(n)-cam.x)*cam.k,y=(o.y+NY(n)-cam.y)*cam.k;
   $('totx').hidden=$('hide').hidden=!n.q;if(!P.hidden){const w=P.offsetWidth;P.style.left=Math.max(8,Math.min(W-w-8,x))+'px';const bl=y+n.h*S+8,ph=P.offsetHeight;P.style.top=Math.max(TB()+6,Math.min(H-FB()-ph-6,n.q&&bl+ph<H-FB()-6?bl:y-ph-8))+'px';for(const b of P.querySelectorAll('.sw'))b.setAttribute('aria-pressed',b.dataset.c===n.c)}
   if(editing)Object.assign(ed.style,{left:x+PAD*S+'px',top:y+(PAD+6+qh(n))*S+'px',width:(n.w-2*PAD)*S+1+'px',height:(n.h-2*PAD-qh(n))*S+'px',fontSize:NP*S+'px'})}
 function delNote(n){endEdit();mark();notes=notes.filter(m=>m!==n);strokes=strokes.filter(s=>s.p!==n.id);uniones=uniones.filter(u=>u.a!==n.id&&u.b!==n.id);select(null);changed()}
@@ -493,12 +503,15 @@ function listNotes(){const P=$('notes');P.replaceChildren();const h=document.cre
   const us=uniones.filter(u=>byId(u.a)&&byId(u.b));
   if(us.length){const t=document.createElement('h2');t.textContent='Uniones';t.style.marginTop='18px';P.append(t);for(const u of us){const r=document.createElement('div');r.className='row';const b=document.createElement('button');b.textContent=short(nom(byId(u.a)),60)+' <-> '+short(nom(byId(u.b)),60);if(u.t){const s=document.createElement('small');s.textContent=u.t;b.append(s)}b.onclick=()=>showU(u);r.append(b);P.append(r)}}
   const c=document.createElement('button');c.className='go';c.style.marginTop='12px';c.textContent='Copiar todas';c.onclick=async()=>{try{await navigator.clipboard.writeText(mesaName(doc.custom,dcs)+'\n\n'+all.map(n=>`[${w(n)}] ${n.q?`«${n.q.t}»\n`:''}${n.t}`).join('\n\n')+(us.length?'\n\nUNIONES\n\n'+us.map(u=>`${nom(byId(u.a))} [${w(byId(u.a))}]\n<-> ${u.t||'unida con'}\n${nom(byId(u.b))} [${w(byId(u.b))}]`).join('\n\n'):''));say('Notas copiadas.')}catch{say('El navegador no dejó copiar.')}};P.append(c)}
-function toText(n){endEdit();const i=n.q.p;cur=i;if(view==='libro')spread=i;flip=null;ui();const o=at(i),r=n.q.r[0];select(null);go(o.x,o.y+r[1]-90,pages[i].w,220);draw()}
-function jump(n){endEdit();n.hid=false;if(typeof n.p==='number'){cur=n.p;if(view==='libro')spread=n.p}else if(n.p!==view){view=n.p;}
-  morph=flip=null;ui();const o=at(n.p);if(o){go(o.x+n.x-n.w*n.s*.6,o.y+n.y-n.h*n.s*.6,n.w*n.s*2.2,n.h*n.s*2.2);sel=n}if(W<760)$('notes').hidden=true;draw()}
+function verNota(n){const i=n.q.p;cur=i;if(view==='libro')spread=i;flip=morph=null;n.hid=false;ui();const o=at(i);if(!o)return;const R=n.q.r,P=pages[i],ax=o.x+Math.min(...R.map(r=>r[0])),ay=o.y+R[0][1],bx=o.x+Math.max(...R.map(r=>r[0]+r[2])),by=o.y+Math.max(...R.map(r=>r[1]+r[3]));
+  let x=ax,y=ay,X1=bx,Y1=by;const nx=o.x+NX(n),ny=o.y+NY(n),nX=nx+n.w*n.s,nY=ny+n.h*n.s;if(Math.max(X1,nX)-Math.min(x,nx)<P.w*2.2&&Math.max(Y1,nY)-Math.min(y,ny)<P.h*1.3){x=Math.min(x,nx);y=Math.min(y,ny);X1=Math.max(X1,nX);Y1=Math.max(Y1,nY)}
+  const M=40;go(x-M,y-M,X1-x+2*M,Y1-y+2*M+60,false,2);sel=n;draw();save()}
+function toText(n){endEdit();verNota(n)}
+function jump(n){endEdit();if(W<760)$('notes').hidden=true;if(n.q)return verNota(n);n.hid=false;if(n.p==='mesa'&&view==='libro')say('Ese post-it está suelto en la mesa, por eso pasaste a Mesa.');if(typeof n.p==='number'){cur=n.p;if(view==='libro')spread=n.p}else if(n.p!==view){view=n.p;}
+  morph=flip=null;ui();const o=at(n.p);if(o){go(o.x+NX(n)-n.w*n.s*.6,o.y+NY(n)-n.h*n.s*.6,n.w*n.s*2.2,n.h*n.s*2.2);sel=n}if(W<760)$('notes').hidden=true;draw()}
 
 /* ---------- puntero ---------- */
-function edges(n,o,w){const x=(w.x-o.x-n.x)*cam.k,y=(w.y-o.y-n.y)*cam.k,pw=n.w*n.s*cam.k,ph=n.h*n.s*cam.k;if(pw<36||ph<28)return null;const z=Math.min(TOUCH?18:9,pw/6,ph/6),c=Math.min(TOUCH?30:20,pw/4,ph/4);
+function edges(n,o,w){const x=(w.x-o.x-NX(n))*cam.k,y=(w.y-o.y-NY(n))*cam.k,pw=n.w*n.s*cam.k,ph=n.h*n.s*cam.k;if(pw<36||ph<28)return null;const z=Math.min(TOUCH?18:9,pw/6,ph/6),c=Math.min(TOUCH?30:20,pw/4,ph/4);
   if(pw-x<c&&ph-y<c)return{r:1,b:1};const e={l:x<z,r:pw-x<z,t:y<z,b:ph-y<z};if(e.l||e.r){if(y<c)e.t=1;if(ph-y<c)e.b=1}else if(e.t||e.b){if(x<c)e.l=1;if(pw-x<c)e.r=1}return e.l||e.r||e.t||e.b?e:null}
 const eCur=e=>(e.l&&e.t||e.r&&e.b)?'nwse-resize':(e.r&&e.t||e.l&&e.b)?'nesw-resize':e.l||e.r?'ew-resize':'ns-resize';
 const pts=new Map;let drag=null,tap={t:0,x:0,y:0};
@@ -509,11 +522,11 @@ const lay0=w=>layout().findLast(l=>l.sx===1&&w.x>=l.x&&w.x<=l.x+pages[l.i].w&&w.
 function erase(w){const r=9/cam.k,lay=layout(),k=strokes.filter(s=>{const o=at(s.p,lay);if(!o)return true;const x=w.x-o.x,y=w.y-o.y,q=s.q,R=r+s.w/2;for(let i=0;i<q.length;i+=2){const ax=q[i],ay=q[i+1],bx=q[i+2]??ax,by=q[i+3]??ay,dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy||1)));if(Math.hypot(ax+t*dx-x,ay+t*dy-y)<R)return false}return true});
   if(k.length!==strokes.length){if(!drag.marked){mark();drag.marked=1}strokes=k;changed()}}
 cv.addEventListener('pointerdown',e=>{
-  if(!doc||morph||flip)return;e.preventDefault();endEdit();closeU();cv.focus({preventScroll:true});try{cv.setPointerCapture(e.pointerId)}catch{}
+  if(!doc||morph||flip)return;e.preventDefault();const was=sel;endEdit();closeU();cv.focus({preventScroll:true});try{cv.setPointerCapture(e.pointerId)}catch{}
   const s=xy(e);pts.set(e.pointerId,s);camA=null;
   if(pts.size===2){live=null;if(drag?.undoMove)drag.undoMove();drag={pinch:pin()};return}
   if(pts.size>2)return;
-  const w=toW(s.x,s.y),h=hit(w.x,w.y),pan=e.button===1||e.button===2;drag={s,w,cam:{...cam},pan:true};
+  const w=toW(s.x,s.y),h=hit(w.x,w.y),pan=e.button===1||e.button===2;drag={s,w,cam:{...cam},pan:true,was};
   if(pan)return;
   if(tool==='lapiz'||tool==='resaltar'){const a=parentAt(w),m=tool==='resaltar';select(null);drag={draw:1};live={p:a.p,o:a.o,c:m?hi:pen,w:(m?16:2.4)/Math.max(.35,cam.k),a:m?.55:1,q:[w.x-a.o.x,w.y-a.o.y]};draw();return}
   if(tool==='borrar'){drag={er:1};erase(w);return}
@@ -521,10 +534,10 @@ cv.addEventListener('pointerdown',e=>{
   if(tool==='vincular'){select(null);const q=lay0(w);if(!q){drag=null;return say('Hacé clic sobre el texto de una hoja.')}const d=drag=grab(q,s,w);wordsOf(q.i).then(z=>{d.ws=z;draw()});return}
   if(tool==='unir'){select(null);if(h.note&&!isKeys(h.note)){drag={un:{note:h.note.id},s};uptr=w;return}const q=lay0(w);if(q){wordsOf(q.i).then(draw);drag={un:grab(q,s,w),s};uptr=w}return}
   if(h.note){const n=h.note,o=at(n.p),z=edges(n,o,w);
-    drag={note:n,was:n===sel,w,s,n0:{...n},o,size:z,pre:snap()};notes.push(...notes.splice(notes.indexOf(n),1));select(n);return}
+    drag={note:n,was:n===sel,w,s,n0:{...n,x:NX(n),y:NY(n)},o,size:z,pre:snap()};notes.push(...notes.splice(notes.indexOf(n),1));select(n);return}
   select(null);const un=unionAt(w);if(un){drag.us=un;return}
   if(h.label){const L=h.label,p0=pos.slice(L.start,L.start+L.n);drag={lab:L,w,s,p0,pre:snap(),undoMove(){p0.forEach((p,i)=>pos[L.start+i]=p)}};return}
-  if(h.page!==undefined&&(tool==='mover'||pages[h.page].h*cam.k<=H&&pages[h.page].w*cam.k<=W)){if(view==='libro'){const p0=book;drag={book:1,w,s,p0,pre:snap(),undoMove(){book=p0}};return}const i=h.page,p0={...pos[i]};drag={page:i,w,s,p0,pre:snap(),undoMove(){pos[i]=p0}};order.push(...order.splice(order.indexOf(i),1));cur=i;ui();draw()}
+  if(h.page!==undefined&&(tool==='mover'||pages[h.page].h*cam.k<=H&&pages[h.page].w*cam.k<=W)){if(view==='libro'){const p0=book;drag={book:1,was,w,s,p0,pre:snap(),undoMove(){book=p0}};return}const i=h.page,p0={...pos[i]};drag={page:i,was,w,s,p0,pre:snap(),undoMove(){pos[i]=p0}};order.push(...order.splice(order.indexOf(i),1));cur=i;ui();draw()}
 });
 cv.addEventListener('pointermove',e=>{
   if(!pts.has(e.pointerId)){if(desde&&e.pointerType==='mouse'){const s=xy(e);uptr=toW(s.x,s.y);draw();return}if(e.pointerType==='mouse'&&doc&&(tool==='mano'||tool==='mover')&&!morph&&!flip){const s=xy(e),w=toW(s.x,s.y),h=hit(w.x,w.y);const eg=h.note&&edges(h.note,at(h.note.p),w);cv.style.cursor=eg?eCur(eg):h.label?'move':h.note||unionAt(w)||h.page!==undefined&&linkAt(h.page,w.x-h.o.x,w.y-h.o.y)?'pointer':tool==='mano'?'grab':'move'}return}const s=xy(e);pts.set(e.pointerId,s);if(!drag)return;
@@ -544,18 +557,18 @@ function up(e){
   if(!pts.delete(e.pointerId)||!drag)return;const d=drag,s=xy(e);
   if(d.pinch){if(!pts.size)drag=null;kick();return}
   if(live){const{o,path,...k}=live;live=null;if(e.type==='pointerup'){mark();strokes.push(k)}drag=null;return changed()}
-  if(d.put&&e.type==='pointerup'){const a=parentAt(d.put,true),z=Math.min(1.1,1/cam.k),n={id:uid(),p:a.p,x:d.put.x-a.o.x,y:d.put.y-a.o.y,w:190,h:150,s:z,c:NC[0],t:''};drag=null;mark();notes.push(n);setTool(back);changed();return edit(n)}
+  if(d.put&&e.type==='pointerup'){let a=parentAt(d.put,true);if(a.p==='libro'&&pages.length)a={p:spread,o:bookAt(spread)};const z=Math.min(1.1,1/cam.k),n={id:uid(),p:a.p,x:d.put.x-a.o.x,y:d.put.y-a.o.y,w:190,h:150,s:z,c:NC[0],t:''};drag=null;mark();notes.push(n);setTool(back);changed();return edit(n)}
   if(d.un){drag=null;if(e.type!=='pointerup'){uptr=null;return draw()}
     if(!d.moved){if(desde)return join(desde,d.un);desde=d.un;say('Ahora elegí la otra idea: un texto o una nota. Podés moverte hasta otro documento.',0);return draw()}
     const w=toW(s.x,s.y),h=hit(w.x,w.y),q=lay0(w),b=h.note&&!isKeys(h.note)?{note:h.note.id}:q?grab(q,s,w):null;desde=uptr=null;draw();return b?join(d.un,b):say('Soltá el hilo sobre un texto o una nota.')}
   if(d.us&&!d.moved){drag=null;return openU(d.us)}
   if(d.lab&&!d.moved){drag=null;return goDoc(d.lab)}
   if(d.tx!==undefined){drag=null;draw();if(e.type==='pointerup')linkText(d);return}
-  if(d.note){if(d.moved){commit();const n=d.note;if(!d.size){const lay=layout(),X=d.o.x+n.x,Y=d.o.y+n.y,cx=X+n.w*n.s/2,cy=Y+n.h*n.s/2;let q=view,o={x:0,y:0};for(const l of lay)if(cx>=l.x&&cx<=l.x+pages[l.i].w&&cy>=l.y&&cy<=l.y+pages[l.i].h){q=l.i;o=l}n.p=q;n.x=X-o.x;n.y=Y-o.y}}drag=null;changed();if(!d.moved)edit(d.note);return}
+  if(d.note){if(d.moved){commit();const n=d.note;if(!d.size){const lay=layout(),X=d.o.x+n.x,Y=d.o.y+n.y,cx=X+n.w*n.s/2,cy=Y+n.h*n.s/2;let q=view,o={x:0,y:0};if(!isKeys(n)){const own=n.q?n.q.p:view==='libro'?spread:null,l=own!==null?lay.find(l=>l.i===own):lay.findLast(l=>cx>=l.x&&cx<=l.x+pages[l.i].w&&cy>=l.y&&cy<=l.y+pages[l.i].h);if(l){q=l.i;o=l}}rehome(n,X,Y,q,o)}}drag=null;changed();if(!d.moved)edit(d.note);return}
   if((d.book||d.lab||d.page!==undefined)&&d.moved){commit();drag=null;changed();saveNow();kick();return}
   drag=null;
   if(!d.moved&&!d.er){const h=hit(toW(s.x,s.y).x,toW(s.x,s.y).y),now=performance.now();
-    if(h.page!==undefined){const q=toW(s.x,s.y),k=(tool==='mano'||tool==='mover')&&linkAt(h.page,q.x-h.o.x,q.y-h.o.y);if(k)return openLink(k);cur=h.page;ui();if(now-tap.t<380&&Math.hypot(s.x-tap.x,s.y-tap.y)<12){const l=h.o,p=pages[h.page];go(l.x,l.y,p.w,p.h);tap.t=0;return}}
+    if(h.page!==undefined){const q=toW(s.x,s.y),k=(tool==='mano'||tool==='mover')&&linkAt(h.page,q.x-h.o.x,q.y-h.o.y);if(k)return openLink(k,d.was===k);cur=h.page;ui();if(now-tap.t<380&&Math.hypot(s.x-tap.x,s.y-tap.y)<12){const l=h.o,p=pages[h.page];go(l.x,l.y,p.w,p.h);tap.t=0;return}}
     tap={t:now,...s}}
   overlay();
 }
